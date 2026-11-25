@@ -171,7 +171,7 @@ cluster with the rest of the background:
 by direction. Red = enriched, blue = depleted. Numbers are shown where
 p < 0.05; on the left, cells with p &ge; 0.05 are faded.
 
-```{r heatmaps, fig.width=8.4, fig.height=5.2}
+```{r heatmap-fold-logp, fig.width=8.4, fig.height=5.2}
 h <- d
 h$set_lab <- factor(ifelse(h$set == "ASD", "ASD\n(SFARI cat 1)", "NDD\n(Wang 2022)"),
                     c("ASD\n(SFARI cat 1)", "NDD\n(Wang 2022)"))

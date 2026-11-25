@@ -1,0 +1,327 @@
+---
+title: "Schizophrenia GWAS signal in GLI-response clusters (MAGMA)"
+author: "XSun"
+date: "`r Sys.Date()`"
+output:
+  workflowr::wflow_html:
+    code_folding: hide
+    toc: true
+    toc_depth: 2
+---
+
+```{r setup, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+suppressMessages(library(ggplot2))
+M  <- "/project2/xinhe/xsun/GLI-Hedgehog_Signaling"      # stage 2 (MAGMA) files
+S1 <- "/project/xinhe/xsun/GLI-Hedgehog_Signaling"       # stage 1 files
+R  <- file.path(M, "results/2.scz_magma")
+gsa   <- read.delim(file.path(R, "summary/magma_gsa_gli_clusters.tsv"))
+g     <- read.delim(file.path(R, "summary/magma_genes_in_clusters.tsv"), colClasses = c(entrez = "character"))
+gen   <- read.table(file.path(R, "gene/SCZ_w100.genes.out"), header = TRUE)
+fc    <- read.delim(file.path(M, "data/gwas/SCZ_ieu-b-5102.filter_counts.txt"), header = FALSE,
+                    col.names = c("what", "n"))
+enr   <- read.delim(file.path(S1, "results/1.geneset_enrichment/enrichment_fisher.tsv"))
+
+# numbers from the MAGMA logs (stop if a line is missing)
+grab <- function(file, pattern, i = 1) {
+  x <- grep(pattern, readLines(file.path(R, file)), value = TRUE)
+  stopifnot(length(x) == 1)
+  as.numeric(regmatches(x, gregexpr("[0-9]+", x))[[1]][i])
+}
+n_loc     <- grab("annotate/SCZ_w100.log", "gene locations read from file")
+n_mapped  <- grab("annotate/SCZ_w100.log", "mapped to at least one gene")
+n_annot   <- grab("annotate/SCZ_w100.log", "at least one SNP mapped to each of a total of")
+n_ref     <- grab("gene/SCZ_w100.log", "valid SNP p-values for", 2)
+n_in      <- fc$n[fc$what == "variants_in"]
+n_out     <- fc$n[fc$what == "variants_out"]
+
+f2  <- function(x) sprintf("%.2f", x)
+f3  <- function(x) sprintf("%.3f", x)
+pv  <- function(p) ifelse(p >= 0.001, sprintf("%.3f", p), formatC(p, format = "e", digits = 1))
+fmt <- function(x) format(x, big.mark = ",", trim = TRUE)
+pct <- function(x) sprintf("%.1f%%", 100 * x)
+
+lab_set <- function(s) ifelse(s == "all_clusters", "All clusters", sub("cluster_", "Cluster ", s))
+gsa$k <- ifelse(gsa$set == "all_clusters", NA, as.integer(sub("cluster_", "", gsa$set)))
+row1 <- function(s) gsa[gsa$set == s, ]
+desc <- function(s) { x <- row1(s)
+  paste0("beta = ", f3(x$beta), ", p = ", pv(x$p), ", FDR = ", pv(x$fdr)) }
+sig_sets <- gsa$set[gsa$fdr < 0.05 & gsa$set != "all_clusters"]
+sig_sets <- sig_sets[order(gsa$p[match(sig_sets, gsa$set)])]
+nom_only <- gsa$set[gsa$p < 0.05 & gsa$fdr >= 0.05]
+neg_sets <- gsa$set[gsa$beta < 0]
+
+# gene level
+gene_thr <- 0.05 / nrow(gen)
+in_mhc <- function(chr, s, e) !is.na(chr) & chr == 6 & e >= 25e6 & s <= 34e6   # gene window overlaps chr6:25-34 Mb
+gen$mhc <- in_mhc(gen$CHR, gen$START, gen$STOP)
+gt <- g[g$status == "tested", ]
+gt$mhc <- in_mhc(gt$CHR, gt$START, gt$STOP)
+gt$gene_p05 <- gt$P < 0.05
+
+# stage-1 ASD / NDD results for cluster 6
+e6 <- function(set) enr[enr$cluster == "6" & enr$gene_set == set, ]
+
+# chart ink and colours
+INK <- "#0b0b0b"; INK2 <- "#52514e"; MUTED <- "#898781"; GRID <- "#e6e5e1"
+SURF <- "#fcfcfb"; RED <- "#e34948"
+```
+
+# Summary
+
+* **GLI-response genes as a whole carry more schizophrenia GWAS signal than
+  other protein-coding genes.** All clusters pooled
+  (`r fmt(row1("all_clusters")$n_genes)` genes): `r desc("all_clusters")`.
+* **`r length(sig_sets)` clusters pass FDR < 0.05:**
+  `r paste0("cluster ", gsa$k[match(sig_sets, gsa$set)], " (", sapply(sig_sets, desc), ")", collapse = "; ")`.
+* `r if (length(nom_only)) paste0(paste(lab_set(nom_only), collapse = ", "), " reaches nominal p < 0.05 only (", sapply(nom_only, desc), ").") else ""`
+  The other clusters are not significant, and clusters
+  `r knitr::combine_words(sub("cluster_", "", neg_sets))` have a negative beta,
+  i.e. slightly less signal than other genes.
+* **Clusters 1 and 6 are the most robust.** Their genes also stand out on
+  simple per-gene summaries (higher median gene Z, more genes with gene
+  p < 0.05; see robustness checks). The cluster 7 result shows up only in
+  MAGMA's adjusted regression, so it is less robust.
+* **The MHC region does not drive the results.** It contains many strongly
+  associated genes, but the clusters hold proportionally fewer MHC genes than
+  the genome, and removing them lowers each cluster's mean gene Z by no more
+  than it lowers the genome's.
+* **Cluster 6** is also one of the two clusters (with cluster 2) enriched for
+  both ASD genes (SFARI category 1, fold `r sprintf("%.1f", e6("SFARI_cat1")$fold)`,
+  p = `r pv(e6("SFARI_cat1")$p_value)`) and NDD genes (Wang 2022, fold
+  `r sprintf("%.1f", e6("NDD_wang2022")$fold)`, p = `r pv(e6("NDD_wang2022")$p_value)`)
+  in the ASD/NDD analysis. Cluster 2 shows no excess schizophrenia signal
+  (`r desc("cluster_2")`).
+
+# Data
+
+## Schizophrenia GWAS
+
+| | |
+|---|---|
+| **Study** | Trubetskoy et al. 2022, *Nature* 604:502-508 ([PMID 35396580](https://pubmed.ncbi.nlm.nih.gov/35396580/)), Psychiatric Genomics Consortium wave 3 |
+| **Summary statistics** | IEU OpenGWAS [ieu-b-5102](https://gwas.mrcieu.ac.uk/datasets/ieu-b-5102/) (VCF) |
+| **Ancestry** | European |
+| **Sample** | 52,017 cases, 75,889 controls (N = 127,906) |
+| **Genome build** | GRCh37 (hg19) |
+| **Variants** | `r fmt(n_in)` on chromosomes 1-22 |
+
+## GLI-response clusters
+
+The same 10 GLI-response clusters (maSigPro) as in the ASD/NDD analysis,
+restricted to protein-coding genes. Genes were matched to Entrez IDs and to the
+NCBI build 37.3 gene locations used by MAGMA.
+
+```{r clusters}
+st <- table(factor(g$cluster, 1:10), factor(g$status, c("tested", "no_magma_result", "not_in_annotation",
+                                                         "not_in_gene_loc", "no_entrez")))
+tab <- data.frame(cluster = 1:10, genes = as.vector(rowSums(st)),
+                  not_loc = st[, "not_in_gene_loc"] + st[, "no_entrez"],
+                  no_snp = st[, "not_in_annotation"] + st[, "no_magma_result"],
+                  tested = st[, "tested"])
+tab <- rbind(tab, data.frame(cluster = "total", genes = sum(tab$genes), not_loc = sum(tab$not_loc),
+                             no_snp = sum(tab$no_snp), tested = sum(tab$tested)))
+knitr::kable(tab, row.names = FALSE, format.args = list(big.mark = ","),
+             col.names = c("Cluster", "Protein-coding genes", "No NCBI37.3 location",
+                           "No GWAS result", "Tested in MAGMA"))
+```
+
+"No NCBI37.3 location": the gene is not among the protein-coding autosomal
+genes in the NCBI build 37.3 gene file (for example, genes on chromosome X, or
+genes missing from that older annotation). "No GWAS result": the gene has a
+location, but no GWAS SNP that passes the filters and is in the LD reference
+panel lies within its window.
+
+# Method
+
+## MAGMA
+
+[MAGMA](https://ctg.cncr.nl/software/magma) (de Leeuw et al. 2015,
+*PLoS Comput Biol*) tests whether a gene set carries more GWAS signal than other
+genes. It runs in three steps.
+
+1. **SNP annotation.** Each GWAS SNP is assigned to every gene whose window
+   (gene body &plusmn; 100 kb) contains it.
+2. **Gene analysis.** For each gene, the p-values of its SNPs are combined into
+   one gene p-value using the SNP-wise mean model (the mean of the SNP
+   &chi;<sup>2</sup> statistics). LD between SNPs, estimated from the 1000
+   Genomes European reference panel, is accounted for, so a gene does not look
+   significant just because it has many correlated SNPs. The gene p-value is
+   converted to a **gene Z-score**: larger Z means stronger association with
+   schizophrenia.
+3. **Competitive gene-set analysis.** Across all `r fmt(nrow(gen))` genes, the
+   gene Z-scores are regressed on membership of the cluster. The test asks whether
+   genes in the cluster have higher Z than genes outside it. The regression
+   adjusts for gene size, gene density (local LD), per-gene sample size and
+   inverse minor allele count (each also on log scale), and for correlation
+   between nearby genes.
+
+How to read the results:
+
+* **beta**: how much higher the cluster genes' Z-scores are than those of other
+  genes, after the adjustments. beta > 0 means more schizophrenia signal than
+  other genes; beta < 0 means less.
+* **p**: one-sided test of beta > 0. "Competitive" means the comparison is with
+  other genes, not with zero: a cluster of genes that are each mildly
+  associated is not significant unless the association is stronger than in the
+  rest of the genome.
+* **FDR**: Benjamini-Hochberg correction across the 11 tests (10 clusters and
+  all clusters pooled).
+
+## Settings
+
+| Setting | Value |
+|---|---|
+| Software | MAGMA v1.10 |
+| LD reference | 1000 Genomes phase 3, European (503 individuals), GRCh37 |
+| Gene locations | NCBI build 37.3, restricted to the protein-coding autosomal genes used as background in the ASD/NDD analysis (`r fmt(n_loc)` genes) |
+| SNP-to-gene window | gene body &plusmn; 100 kb |
+| MHC region (chr6:25-34 Mb) | kept |
+| SNP filters | autosomal; rsID present; minor allele frequency &ge; 1%; imputation INFO &ge; 0.6; duplicate rsIDs removed (first kept) |
+| Sample size | per-SNP N from the summary statistics |
+| Gene model | SNP-wise mean |
+| Gene-set test | competitive, one-sided (beta > 0) |
+| Multiple testing | Benjamini-Hochberg FDR across 11 tests |
+| Gene-level significance | p < 0.05 / `r fmt(nrow(gen))` genes = `r formatC(gene_thr, format = "e", digits = 1)` |
+
+## SNP and gene counts
+
+```{r counts}
+drop <- fc[grepl("^dropped_", fc$what), ]
+drop_txt <- c(dropped_low_SI = "imputation INFO < 0.6", dropped_dup_rsid = "duplicate rsID",
+              dropped_no_rsid = "no rsID", dropped_low_MAF = "MAF < 1%",
+              dropped_not_autosome = "not autosomal")
+cnt <- data.frame(
+  step = c("Variants in the VCF", paste0("&nbsp;&nbsp;&nbsp;&nbsp;removed: ",
+                                         ifelse(drop$what %in% names(drop_txt), drop_txt[drop$what], drop$what)),
+           "SNPs after filtering", "SNPs found in the 1000 Genomes reference",
+           "SNPs within &plusmn;100 kb of a gene", "Genes with at least one SNP",
+           "Genes with a MAGMA gene result"),
+  n = c(n_in, drop$n, n_out, n_ref, n_mapped, n_annot, nrow(gen)))
+knitr::kable(cnt, col.names = c("", "Count"), format.args = list(big.mark = ","))
+```
+
+# Results
+
+**Left:** beta with 95% confidence interval (beta &plusmn; 1.96 SE).
+**Right:** &minus;log10 of the one-sided p-value; the dashed line marks
+p = 0.05. Red, filled = FDR < 0.05; gray, hollow = not significant. FDR values
+are printed for the significant sets.
+
+```{r gsa-plot, fig.width=8.4, fig.height=4.6}
+h <- gsa
+h$lab <- factor(lab_set(h$set), rev(lab_set(c(paste0("cluster_", 1:10), "all_clusters"))))
+h$grp <- factor(ifelse(h$set == "all_clusters", "Pooled", "Clusters"), c("Clusters", "Pooled"))
+h$sig <- factor(ifelse(h$fdr < 0.05, "FDR < 0.05", "Not significant"), c("FDR < 0.05", "Not significant"))
+h$lo <- h$beta - 1.96 * h$se; h$hi <- h$beta + 1.96 * h$se
+h$lp <- -log10(h$p)
+cols <- c("FDR < 0.05" = RED, "Not significant" = MUTED)
+
+th <- theme_minimal(base_size = 11) +
+  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_line(colour = GRID, linewidth = 0.3),
+        plot.background = element_rect(fill = SURF, colour = NA),
+        plot.title = element_text(colour = INK, face = "bold", size = 11),
+        axis.text = element_text(colour = INK2), axis.title = element_text(colour = INK2, size = 10),
+        strip.text = element_blank(), panel.spacing.y = unit(10, "pt"),
+        legend.position = "none")
+fac <- facet_grid(grp ~ ., scales = "free_y", space = "free_y")
+
+p_beta <- ggplot(h, aes(beta, lab)) +
+  geom_vline(xintercept = 0, colour = INK2, linewidth = 0.4) +
+  geom_linerange(aes(xmin = lo, xmax = hi, colour = sig), linewidth = 0.8) +
+  geom_point(aes(colour = sig, fill = sig), shape = 21, size = 2.8, stroke = 1) +
+  scale_colour_manual(values = cols) +
+  scale_fill_manual(values = c("FDR < 0.05" = RED, "Not significant" = SURF)) +
+  labs(title = "Effect size (beta)", x = "beta (95% CI)", y = NULL) + fac + th
+
+p_lp <- ggplot(h, aes(lp, lab)) +
+  geom_col(aes(fill = sig), width = 0.62) +
+  geom_vline(xintercept = -log10(0.05), colour = INK2, linewidth = 0.4, linetype = "dashed") +
+  geom_text(aes(label = ifelse(fdr < 0.05, paste0("FDR ", pv(fdr)), "")),
+            hjust = -0.12, size = 3.2, colour = INK) +
+  scale_fill_manual(values = cols, guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.40))) +
+  labs(title = "-log10 p (one-sided)", x = "-log10 p", y = NULL) + fac + th
+
+# both panels in one image (workflowr inserts a block after each separate figure),
+# with one shared legend underneath so the two panels' rows stay aligned
+library(grid)
+grid.newpage()
+grid.rect(gp = gpar(fill = SURF, col = NA))
+pushViewport(viewport(layout = grid.layout(2, 2, heights = unit(c(1, 24), c("null", "pt")))))
+print(p_beta, vp = viewport(layout.pos.row = 1, layout.pos.col = 1))
+print(p_lp,   vp = viewport(layout.pos.row = 1, layout.pos.col = 2))
+pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1:2))
+key <- function(x, col, fill, txt) {
+  grid.points(unit(x, "npc"), unit(0.55, "npc"), pch = 21, size = unit(8, "pt"),
+              gp = gpar(col = col, fill = fill, lwd = 1.5))
+  grid.text(txt, unit(x, "npc") + unit(9, "pt"), unit(0.55, "npc"), just = "left",
+            gp = gpar(col = INK2, fontsize = 9))
+}
+key(0.36, RED, RED, "FDR < 0.05")
+key(0.53, MUTED, SURF, "Not significant")
+popViewport()
+```
+
+```{r gsa-table}
+bold <- function(x, q) ifelse(q < 0.05, paste0("**", x, "**"), x)
+tb <- data.frame(set = lab_set(gsa$set), n = fmt(gsa$n_genes), beta = f3(gsa$beta), se = f3(gsa$se),
+                 beta_std = f3(gsa$beta_std), p = bold(pv(gsa$p), gsa$fdr), fdr = bold(pv(gsa$fdr), gsa$fdr))
+knitr::kable(tb, format = "pipe", align = "lrrrrrr",
+             col.names = c("Gene set", "Genes tested", "beta", "SE", "beta (standardized)", "p (one-sided)", "FDR"),
+             caption = "Bold: FDR < 0.05. Standardized beta: change in gene Z per standard deviation of set membership.")
+```
+
+## Robustness checks
+
+**Simple per-gene summaries.** Without any MAGMA modelling, do the cluster
+genes have stronger gene-level association than the genome? Compare each
+cluster with the genome row at the bottom.
+
+**MHC.** The MHC region (genes whose window overlaps chr6:25-34 Mb) has
+extensive LD and many strongly associated genes: `r sum(gen$mhc)` genome genes
+are in it, and `r sum(gen$mhc & gen$P < gene_thr)` of them pass gene-level
+significance. The last two columns show the mean gene Z with and without MHC
+genes.
+
+```{r robust}
+one <- function(lab, z, p, mhc) data.frame(
+  set = lab, n = length(z), median_z = f2(median(z)), p05 = pct(mean(p < 0.05)),
+  gsig = pct(mean(p < gene_thr)), mhc = sum(mhc), mhc_pct = pct(mean(mhc)),
+  mean_z = f2(mean(z)), mean_z_nomhc = f2(mean(z[!mhc])))
+rb <- do.call(rbind, c(lapply(1:10, function(k) { d <- gt[gt$cluster == k, ]
+                                                   one(paste("Cluster", k), d$ZSTAT, d$P, d$mhc) }),
+                       list(one("All clusters", gt$ZSTAT[!duplicated(gt$entrez)], gt$P[!duplicated(gt$entrez)],
+                                gt$mhc[!duplicated(gt$entrez)]),
+                            one("Genome", gen$ZSTAT, gen$P, gen$mhc))))
+knitr::kable(rb, row.names = FALSE, align = "lrrrrrrrr", format.args = list(big.mark = ","),
+             col.names = c("", "Genes tested", "Median gene Z", "Gene p < 0.05", "Gene-level significant",
+                           "MHC genes", "MHC share", "Mean gene Z", "Mean gene Z, no MHC"))
+```
+
+* **Clusters 1 and 6** have a clearly higher median gene Z and more genes with
+  gene p < 0.05 than the genome, consistent with their MAGMA results.
+* **Cluster 7** looks like the genome on these summaries. Its MAGMA signal
+  appears only after the regression's adjustments (gene size, gene density,
+  correlation between nearby genes), so treat it as less robust than clusters 1
+  and 6.
+* **MHC:** the clusters hold proportionally fewer MHC genes than the genome, and
+  removing MHC genes lowers each cluster's mean Z by no more than it lowers the
+  genome's. The MHC therefore does not explain any cluster result. If anything,
+  keeping it makes the comparison genes stronger.
+
+## Genes behind the significant clusters
+
+Gene-level significant schizophrenia genes (gene p < `r formatC(gene_thr, format = "e", digits = 1)`)
+in the clusters that pass FDR < 0.05, ordered by gene p-value. \* = MHC gene (window overlaps chr6:25-34 Mb).
+
+```{r genes}
+gl <- do.call(rbind, lapply(sig_sets, function(s) {
+  k <- as.integer(sub("cluster_", "", s))
+  d <- gt[gt$cluster == k & gt$P < gene_thr, ]; d <- d[order(d$P), ]
+  data.frame(cluster = k, n = paste0(nrow(d), " / ", fmt(sum(gt$cluster == k))),
+             genes = paste0(d$symbol, ifelse(d$mhc, "\\*", ""), collapse = ", "))
+}))
+knitr::kable(gl, row.names = FALSE, col.names = c("Cluster", "Significant / tested", "Genes"))
+```

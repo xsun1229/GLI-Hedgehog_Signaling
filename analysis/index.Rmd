@@ -9,9 +9,14 @@ editor_options:
 ---
 
 Do genes that respond to GLI perturbation in neuronal progenitors carry an
-excess of neurodevelopmental-disorder risk genes?
+excess of neurodevelopmental-disorder risk genes or of schizophrenia GWAS
+signal?
 
 # Gene-set enrichment
 
 * [ASD and NDD genes in the 10 GLI-response clusters: concise results (2 gene sets), 11/20/2026](asd_ndd_enrichment.html)
 * [Detailed results: 7 gene sets (SFARI categories, TADA tiers, NDD), with overview and gene-set details, 11/17/2026](geneset_enrichment.html)
+
+# Schizophrenia GWAS (MAGMA)
+
+* [Schizophrenia GWAS signal in the 10 GLI-response clusters (MAGMA, PGC3 European GWAS), 11/25/2026](scz_magma.html)

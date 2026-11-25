@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="XSun" />
+
+<meta name="date" content="2026-11-25" />
+
+<title>Schizophrenia GWAS signal in GLI-response clusters (MAGMA)</title>
+
+<script src="site_libs/header-attrs-2.31/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/cosmo.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.2.1/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.2.1/css/v4-shims.min.css" rel="stylesheet" />
+
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
+<!-- Add a small amount of space between sections. -->
+<style type="text/css">
+div.section {
+  padding-top: 12px;
+}
+</style>
+
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">GLI-Hedgehog Signaling</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="about.html">About</a>
+</li>
+<li>
+  <a href="license.html">License</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling">
+    <span class="fab fa-github"></span>
+     
+    Source code
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Schizophrenia GWAS signal in GLI-response
+clusters (MAGMA)</h1>
+<h4 class="author">XSun</h4>
+<h4 class="date">2026-11-25</h4>
+
+</div>
+
+
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-report" data-toggle="collapse" data-target="#workflowr-report">
+<span class="glyphicon glyphicon-list" aria-hidden="true"></span>
+workflowr <span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span>
+</button>
+</p>
+<div id="workflowr-report" class="collapse">
+<ul class="nav nav-tabs">
+<li class="active">
+<a data-toggle="tab" href="#summary">Summary</a>
+</li>
+<li>
+<a data-toggle="tab" href="#checks"> Checks <span
+class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> </a>
+</li>
+<li>
+<a data-toggle="tab" href="#versions">Past versions</a>
+</li>
+</ul>
+<div class="tab-content">
+<div id="summary" class="tab-pane fade in active">
+<p>
+<strong>Last updated:</strong> 2026-11-25
+</p>
+<p>
+<strong>Checks:</strong> <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 6
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> 1
+</p>
+<p>
+<strong>Knit directory:</strong> <code>GLI-Hedgehog_Signaling/</code>
+<span class="glyphicon glyphicon-question-sign" aria-hidden="true"
+title="This is the local directory in which the code in this file was executed.">
+</span>
+</p>
+<p>
+This reproducible <a href="https://rmarkdown.rstudio.com">R Markdown</a>
+analysis was created with <a
+  href="https://github.com/workflowr/workflowr">workflowr</a> (version
+1.7.1). The <em>Checks</em> tab describes the reproducibility checks
+that were applied when the results were created. The <em>Past
+versions</em> tab lists the development history.
+</p>
+<hr>
+</div>
+<div id="checks" class="tab-pane fade">
+<div id="workflowr-checks" class="panel-group">
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguncommittedchanges">
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> <strong>R Markdown file:</strong> uncommitted
+changes </a>
+</p>
+</div>
+<div id="strongRMarkdownfilestronguncommittedchanges"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>The R Markdown is untracked by Git. To know which version of the R
+Markdown file created these results, you’ll want to first commit it to
+the Git repo. If you’re still working on the analysis, you can ignore
+this warning. When you’re finished, you can run
+<code>wflow_publish</code> to commit the R Markdown file and build the
+HTML.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
+</p>
+</div>
+<div id="strongEnvironmentstrongempty" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! The global environment was empty. Objects defined in the
+global environment can affect the analysis in your R Markdown file in
+unknown ways. For reproduciblity it’s best to always run the code in an
+empty environment.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed20261117code">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Seed:</strong>
+<code>set.seed(20261117)</code> </a>
+</p>
+</div>
+<div id="strongSeedstrongcodesetseed20261117code"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>The command <code>set.seed(20261117)</code> was run prior to running
+the code in the R Markdown file. Setting a seed ensures that any results
+that rely on randomness, e.g. subsampling or permutations, are
+reproducible.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Session information:</strong>
+recorded </a>
+</p>
+</div>
+<div id="strongSessioninformationstrongrecorded"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Recording the operating system, R version, and package
+versions is critical for reproducibility.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Cache:</strong> none </a>
+</p>
+</div>
+<div id="strongCachestrongnone" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Nice! There were no cached chunks for this analysis, so you can be
+confident that you successfully produced the results during this
+run.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
+</p>
+</div>
+<div id="strongFilepathsstrongrelative" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Using relative paths to the files within your workflowr
+project makes it easier to run your code on other machines.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtree846864ab62e17057b8b74e8bd6828cb7fba31722targetblank846864aa">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Repository version:</strong>
+<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/846864ab62e17057b8b74e8bd6828cb7fba31722" target="_blank">846864a</a>
+</a>
+</p>
+</div>
+<div
+id="strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtree846864ab62e17057b8b74e8bd6828cb7fba31722targetblank846864aa"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>
+Great! You are using Git for version control. Tracking code development
+and connecting the code version to the results is critical for
+reproducibility.
+</p>
+<p>
+The results in this page were generated with repository version
+<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/846864ab62e17057b8b74e8bd6828cb7fba31722" target="_blank">846864a</a>.
+See the <em>Past versions</em> tab to see a history of the changes made
+to the R Markdown and HTML files.
+</p>
+<p>
+Note that you need to be careful to ensure that all relevant files for
+the analysis have been committed to Git prior to generating the results
+(you can use <code>wflow_publish</code> or
+<code>wflow_git_commit</code>). workflowr only checks the R Markdown
+file, but you know if there are other scripts or data files that it
+depends on. Below is the status of the Git repository when the results
+were generated:
+</p>
+<pre><code>
+Untracked files:
+    Untracked:  analysis/scz_magma.Rmd
+
+Unstaged changes:
+    Modified:   analysis/asd_ndd_enrichment.Rmd
+    Modified:   analysis/index.Rmd
+
+</code></pre>
+<p>
+Note that any generated files, e.g. HTML, png, CSS, etc., are not
+included in this status report because it is ok for generated content to
+have uncommitted changes.
+</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+</div>
+<div id="versions" class="tab-pane fade">
+<p>
+There are no past versions. Publish this analysis with
+<code>wflow_publish()</code> to start tracking its development.
+</p>
+<hr>
+</div>
+</div>
+</div>
+<pre class="r"><code>knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+suppressMessages(library(ggplot2))
+M  &lt;- &quot;/project2/xinhe/xsun/GLI-Hedgehog_Signaling&quot;      # stage 2 (MAGMA) files
+S1 &lt;- &quot;/project/xinhe/xsun/GLI-Hedgehog_Signaling&quot;       # stage 1 files
+R  &lt;- file.path(M, &quot;results/2.scz_magma&quot;)
+gsa   &lt;- read.delim(file.path(R, &quot;summary/magma_gsa_gli_clusters.tsv&quot;))
+g     &lt;- read.delim(file.path(R, &quot;summary/magma_genes_in_clusters.tsv&quot;), colClasses = c(entrez = &quot;character&quot;))
+gen   &lt;- read.table(file.path(R, &quot;gene/SCZ_w100.genes.out&quot;), header = TRUE)
+fc    &lt;- read.delim(file.path(M, &quot;data/gwas/SCZ_ieu-b-5102.filter_counts.txt&quot;), header = FALSE,
+                    col.names = c(&quot;what&quot;, &quot;n&quot;))
+enr   &lt;- read.delim(file.path(S1, &quot;results/1.geneset_enrichment/enrichment_fisher.tsv&quot;))
+
+# numbers from the MAGMA logs (stop if a line is missing)
+grab &lt;- function(file, pattern, i = 1) {
+  x &lt;- grep(pattern, readLines(file.path(R, file)), value = TRUE)
+  stopifnot(length(x) == 1)
+  as.numeric(regmatches(x, gregexpr(&quot;[0-9]+&quot;, x))[[1]][i])
+}
+n_loc     &lt;- grab(&quot;annotate/SCZ_w100.log&quot;, &quot;gene locations read from file&quot;)
+n_mapped  &lt;- grab(&quot;annotate/SCZ_w100.log&quot;, &quot;mapped to at least one gene&quot;)
+n_annot   &lt;- grab(&quot;annotate/SCZ_w100.log&quot;, &quot;at least one SNP mapped to each of a total of&quot;)
+n_ref     &lt;- grab(&quot;gene/SCZ_w100.log&quot;, &quot;valid SNP p-values for&quot;, 2)
+n_in      &lt;- fc$n[fc$what == &quot;variants_in&quot;]
+n_out     &lt;- fc$n[fc$what == &quot;variants_out&quot;]
+
+f2  &lt;- function(x) sprintf(&quot;%.2f&quot;, x)
+f3  &lt;- function(x) sprintf(&quot;%.3f&quot;, x)
+pv  &lt;- function(p) ifelse(p &gt;= 0.001, sprintf(&quot;%.3f&quot;, p), formatC(p, format = &quot;e&quot;, digits = 1))
+fmt &lt;- function(x) format(x, big.mark = &quot;,&quot;, trim = TRUE)
+pct &lt;- function(x) sprintf(&quot;%.1f%%&quot;, 100 * x)
+
+lab_set &lt;- function(s) ifelse(s == &quot;all_clusters&quot;, &quot;All clusters&quot;, sub(&quot;cluster_&quot;, &quot;Cluster &quot;, s))
+gsa$k &lt;- ifelse(gsa$set == &quot;all_clusters&quot;, NA, as.integer(sub(&quot;cluster_&quot;, &quot;&quot;, gsa$set)))
+row1 &lt;- function(s) gsa[gsa$set == s, ]
+desc &lt;- function(s) { x &lt;- row1(s)
+  paste0(&quot;beta = &quot;, f3(x$beta), &quot;, p = &quot;, pv(x$p), &quot;, FDR = &quot;, pv(x$fdr)) }
+sig_sets &lt;- gsa$set[gsa$fdr &lt; 0.05 &amp; gsa$set != &quot;all_clusters&quot;]
+sig_sets &lt;- sig_sets[order(gsa$p[match(sig_sets, gsa$set)])]
+nom_only &lt;- gsa$set[gsa$p &lt; 0.05 &amp; gsa$fdr &gt;= 0.05]
+neg_sets &lt;- gsa$set[gsa$beta &lt; 0]
+
+# gene level
+gene_thr &lt;- 0.05 / nrow(gen)
+in_mhc &lt;- function(chr, s, e) !is.na(chr) &amp; chr == 6 &amp; e &gt;= 25e6 &amp; s &lt;= 34e6   # gene window overlaps chr6:25-34 Mb
+gen$mhc &lt;- in_mhc(gen$CHR, gen$START, gen$STOP)
+gt &lt;- g[g$status == &quot;tested&quot;, ]
+gt$mhc &lt;- in_mhc(gt$CHR, gt$START, gt$STOP)
+gt$gene_p05 &lt;- gt$P &lt; 0.05
+
+# stage-1 ASD / NDD results for cluster 6
+e6 &lt;- function(set) enr[enr$cluster == &quot;6&quot; &amp; enr$gene_set == set, ]
+
+# chart ink and colours
+INK &lt;- &quot;#0b0b0b&quot;; INK2 &lt;- &quot;#52514e&quot;; MUTED &lt;- &quot;#898781&quot;; GRID &lt;- &quot;#e6e5e1&quot;
+SURF &lt;- &quot;#fcfcfb&quot;; RED &lt;- &quot;#e34948&quot;</code></pre>
+<div id="summary" class="section level1">
+<h1>Summary</h1>
+<ul>
+<li><strong>GLI-response genes as a whole carry more schizophrenia GWAS
+signal than other protein-coding genes.</strong> All clusters pooled
+(6,143 genes): beta = 0.074, p = 4.0e-05, FDR = 4.4e-04.</li>
+<li><strong>3 clusters pass FDR &lt; 0.05:</strong> cluster 6 (beta =
+0.091, p = 0.002, FDR = 0.010); cluster 7 (beta = 0.174, p = 0.007, FDR
+= 0.026); cluster 1 (beta = 0.126, p = 0.011, FDR = 0.030).</li>
+<li>Cluster 3 reaches nominal p &lt; 0.05 only (beta = 0.071, p = 0.041,
+FDR = 0.091). The other clusters are not significant, and clusters 4, 5,
+8, and 9 have a negative beta, i.e. slightly less signal than other
+genes.</li>
+<li><strong>Clusters 1 and 6 are the most robust.</strong> Their genes
+also stand out on simple per-gene summaries (higher median gene Z, more
+genes with gene p &lt; 0.05; see robustness checks). The cluster 7
+result shows up only in MAGMA’s adjusted regression, so it is less
+robust.</li>
+<li><strong>The MHC region does not drive the results.</strong> It
+contains many strongly associated genes, but the clusters hold
+proportionally fewer MHC genes than the genome, and removing them lowers
+each cluster’s mean gene Z by no more than it lowers the genome’s.</li>
+<li><strong>Cluster 6</strong> is also one of the two clusters (with
+cluster 2) enriched for both ASD genes (SFARI category 1, fold 2.3, p =
+2.2e-07) and NDD genes (Wang 2022, fold 1.8, p = 1.2e-07) in the ASD/NDD
+analysis. Cluster 2 shows no excess schizophrenia signal (beta = 0.036,
+p = 0.181, FDR = 0.284).</li>
+</ul>
+</div>
+<div id="data" class="section level1">
+<h1>Data</h1>
+<div id="schizophrenia-gwas" class="section level2">
+<h2>Schizophrenia GWAS</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Study</strong></td>
+<td>Trubetskoy et al. 2022, <em>Nature</em> 604:502-508 (<a
+href="https://pubmed.ncbi.nlm.nih.gov/35396580/">PMID 35396580</a>),
+Psychiatric Genomics Consortium wave 3</td>
+</tr>
+<tr class="even">
+<td><strong>Summary statistics</strong></td>
+<td>IEU OpenGWAS <a
+href="https://gwas.mrcieu.ac.uk/datasets/ieu-b-5102/">ieu-b-5102</a>
+(VCF)</td>
+</tr>
+<tr class="odd">
+<td><strong>Ancestry</strong></td>
+<td>European</td>
+</tr>
+<tr class="even">
+<td><strong>Sample</strong></td>
+<td>52,017 cases, 75,889 controls (N = 127,906)</td>
+</tr>
+<tr class="odd">
+<td><strong>Genome build</strong></td>
+<td>GRCh37 (hg19)</td>
+</tr>
+<tr class="even">
+<td><strong>Variants</strong></td>
+<td>7,659,767 on chromosomes 1-22</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="gli-response-clusters" class="section level2">
+<h2>GLI-response clusters</h2>
+<p>The same 10 GLI-response clusters (maSigPro) as in the ASD/NDD
+analysis, restricted to protein-coding genes. Genes were matched to
+Entrez IDs and to the NCBI build 37.3 gene locations used by MAGMA.</p>
+<pre class="r"><code>st &lt;- table(factor(g$cluster, 1:10), factor(g$status, c(&quot;tested&quot;, &quot;no_magma_result&quot;, &quot;not_in_annotation&quot;,
+                                                         &quot;not_in_gene_loc&quot;, &quot;no_entrez&quot;)))
+tab &lt;- data.frame(cluster = 1:10, genes = as.vector(rowSums(st)),
+                  not_loc = st[, &quot;not_in_gene_loc&quot;] + st[, &quot;no_entrez&quot;],
+                  no_snp = st[, &quot;not_in_annotation&quot;] + st[, &quot;no_magma_result&quot;],
+                  tested = st[, &quot;tested&quot;])
+tab &lt;- rbind(tab, data.frame(cluster = &quot;total&quot;, genes = sum(tab$genes), not_loc = sum(tab$not_loc),
+                             no_snp = sum(tab$no_snp), tested = sum(tab$tested)))
+knitr::kable(tab, row.names = FALSE, format.args = list(big.mark = &quot;,&quot;),
+             col.names = c(&quot;Cluster&quot;, &quot;Protein-coding genes&quot;, &quot;No NCBI37.3 location&quot;,
+                           &quot;No GWAS result&quot;, &quot;Tested in MAGMA&quot;))</code></pre>
+<table>
+<colgroup>
+<col width="9%" />
+<col width="25%" />
+<col width="25%" />
+<col width="18%" />
+<col width="19%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Cluster</th>
+<th align="right">Protein-coding genes</th>
+<th align="right">No NCBI37.3 location</th>
+<th align="right">No GWAS result</th>
+<th align="right">Tested in MAGMA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1</td>
+<td align="right">503</td>
+<td align="right">34</td>
+<td align="right">0</td>
+<td align="right">469</td>
+</tr>
+<tr class="even">
+<td align="left">2</td>
+<td align="right">1,030</td>
+<td align="right">38</td>
+<td align="right">2</td>
+<td align="right">990</td>
+</tr>
+<tr class="odd">
+<td align="left">3</td>
+<td align="right">852</td>
+<td align="right">30</td>
+<td align="right">0</td>
+<td align="right">822</td>
+</tr>
+<tr class="even">
+<td align="left">4</td>
+<td align="right">357</td>
+<td align="right">16</td>
+<td align="right">0</td>
+<td align="right">341</td>
+</tr>
+<tr class="odd">
+<td align="left">5</td>
+<td align="right">965</td>
+<td align="right">34</td>
+<td align="right">3</td>
+<td align="right">928</td>
+</tr>
+<tr class="even">
+<td align="left">6</td>
+<td align="right">1,539</td>
+<td align="right">82</td>
+<td align="right">2</td>
+<td align="right">1,455</td>
+</tr>
+<tr class="odd">
+<td align="left">7</td>
+<td align="right">273</td>
+<td align="right">13</td>
+<td align="right">1</td>
+<td align="right">259</td>
+</tr>
+<tr class="even">
+<td align="left">8</td>
+<td align="right">347</td>
+<td align="right">10</td>
+<td align="right">0</td>
+<td align="right">337</td>
+</tr>
+<tr class="odd">
+<td align="left">9</td>
+<td align="right">213</td>
+<td align="right">5</td>
+<td align="right">0</td>
+<td align="right">208</td>
+</tr>
+<tr class="even">
+<td align="left">10</td>
+<td align="right">354</td>
+<td align="right">20</td>
+<td align="right">0</td>
+<td align="right">334</td>
+</tr>
+<tr class="odd">
+<td align="left">total</td>
+<td align="right">6,433</td>
+<td align="right">282</td>
+<td align="right">8</td>
+<td align="right">6,143</td>
+</tr>
+</tbody>
+</table>
+<p>“No NCBI37.3 location”: the gene is not among the protein-coding
+autosomal genes in the NCBI build 37.3 gene file (for example, genes on
+chromosome X, or genes missing from that older annotation). “No GWAS
+result”: the gene has a location, but no GWAS SNP that passes the
+filters and is in the LD reference panel lies within its window.</p>
+</div>
+</div>
+<div id="method" class="section level1">
+<h1>Method</h1>
+<div id="magma" class="section level2">
+<h2>MAGMA</h2>
+<p><a href="https://ctg.cncr.nl/software/magma">MAGMA</a> (de Leeuw et
+al. 2015, <em>PLoS Comput Biol</em>) tests whether a gene set carries
+more GWAS signal than other genes. It runs in three steps.</p>
+<ol style="list-style-type: decimal">
+<li><strong>SNP annotation.</strong> Each GWAS SNP is assigned to every
+gene whose window (gene body ± 100 kb) contains it.</li>
+<li><strong>Gene analysis.</strong> For each gene, the p-values of its
+SNPs are combined into one gene p-value using the SNP-wise mean model
+(the mean of the SNP χ<sup>2</sup> statistics). LD between SNPs,
+estimated from the 1000 Genomes European reference panel, is accounted
+for, so a gene does not look significant just because it has many
+correlated SNPs. The gene p-value is converted to a <strong>gene
+Z-score</strong>: larger Z means stronger association with
+schizophrenia.</li>
+<li><strong>Competitive gene-set analysis.</strong> Across all 17,917
+genes, the gene Z-scores are regressed on membership of the cluster. The
+test asks whether genes in the cluster have higher Z than genes outside
+it. The regression adjusts for gene size, gene density (local LD),
+per-gene sample size and inverse minor allele count (each also on log
+scale), and for correlation between nearby genes.</li>
+</ol>
+<p>How to read the results:</p>
+<ul>
+<li><strong>beta</strong>: how much higher the cluster genes’ Z-scores
+are than those of other genes, after the adjustments. beta &gt; 0 means
+more schizophrenia signal than other genes; beta &lt; 0 means less.</li>
+<li><strong>p</strong>: one-sided test of beta &gt; 0. “Competitive”
+means the comparison is with other genes, not with zero: a cluster of
+genes that are each mildly associated is not significant unless the
+association is stronger than in the rest of the genome.</li>
+<li><strong>FDR</strong>: Benjamini-Hochberg correction across the 11
+tests (10 clusters and all clusters pooled).</li>
+</ul>
+</div>
+<div id="settings" class="section level2">
+<h2>Settings</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Software</td>
+<td>MAGMA v1.10</td>
+</tr>
+<tr class="even">
+<td>LD reference</td>
+<td>1000 Genomes phase 3, European (503 individuals), GRCh37</td>
+</tr>
+<tr class="odd">
+<td>Gene locations</td>
+<td>NCBI build 37.3, restricted to the protein-coding autosomal genes
+used as background in the ASD/NDD analysis (18,016 genes)</td>
+</tr>
+<tr class="even">
+<td>SNP-to-gene window</td>
+<td>gene body ± 100 kb</td>
+</tr>
+<tr class="odd">
+<td>MHC region (chr6:25-34 Mb)</td>
+<td>kept</td>
+</tr>
+<tr class="even">
+<td>SNP filters</td>
+<td>autosomal; rsID present; minor allele frequency ≥ 1%; imputation
+INFO ≥ 0.6; duplicate rsIDs removed (first kept)</td>
+</tr>
+<tr class="odd">
+<td>Sample size</td>
+<td>per-SNP N from the summary statistics</td>
+</tr>
+<tr class="even">
+<td>Gene model</td>
+<td>SNP-wise mean</td>
+</tr>
+<tr class="odd">
+<td>Gene-set test</td>
+<td>competitive, one-sided (beta &gt; 0)</td>
+</tr>
+<tr class="even">
+<td>Multiple testing</td>
+<td>Benjamini-Hochberg FDR across 11 tests</td>
+</tr>
+<tr class="odd">
+<td>Gene-level significance</td>
+<td>p &lt; 0.05 / 17,917 genes = 2.8e-06</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="snp-and-gene-counts" class="section level2">
+<h2>SNP and gene counts</h2>
+<pre class="r"><code>drop &lt;- fc[grepl(&quot;^dropped_&quot;, fc$what), ]
+drop_txt &lt;- c(dropped_low_SI = &quot;imputation INFO &lt; 0.6&quot;, dropped_dup_rsid = &quot;duplicate rsID&quot;,
+              dropped_no_rsid = &quot;no rsID&quot;, dropped_low_MAF = &quot;MAF &lt; 1%&quot;,
+              dropped_not_autosome = &quot;not autosomal&quot;)
+cnt &lt;- data.frame(
+  step = c(&quot;Variants in the VCF&quot;, paste0(&quot;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;removed: &quot;,
+                                         ifelse(drop$what %in% names(drop_txt), drop_txt[drop$what], drop$what)),
+           &quot;SNPs after filtering&quot;, &quot;SNPs found in the 1000 Genomes reference&quot;,
+           &quot;SNPs within &amp;plusmn;100 kb of a gene&quot;, &quot;Genes with at least one SNP&quot;,
+           &quot;Genes with a MAGMA gene result&quot;),
+  n = c(n_in, drop$n, n_out, n_ref, n_mapped, n_annot, nrow(gen)))
+knitr::kable(cnt, col.names = c(&quot;&quot;, &quot;Count&quot;), format.args = list(big.mark = &quot;,&quot;))</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Variants in the VCF</td>
+<td align="right">7,659,767</td>
+</tr>
+<tr class="even">
+<td align="left">    removed: duplicate rsID</td>
+<td align="right">25,056</td>
+</tr>
+<tr class="odd">
+<td align="left">    removed: no rsID</td>
+<td align="right">113</td>
+</tr>
+<tr class="even">
+<td align="left">    removed: imputation INFO &lt; 0.6</td>
+<td align="right">86,300</td>
+</tr>
+<tr class="odd">
+<td align="left">SNPs after filtering</td>
+<td align="right">7,548,298</td>
+</tr>
+<tr class="even">
+<td align="left">SNPs found in the 1000 Genomes reference</td>
+<td align="right">6,974,406</td>
+</tr>
+<tr class="odd">
+<td align="left">SNPs within ±100 kb of a gene</td>
+<td align="right">5,281,824</td>
+</tr>
+<tr class="even">
+<td align="left">Genes with at least one SNP</td>
+<td align="right">17,924</td>
+</tr>
+<tr class="odd">
+<td align="left">Genes with a MAGMA gene result</td>
+<td align="right">17,917</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="results" class="section level1">
+<h1>Results</h1>
+<p><strong>Left:</strong> beta with 95% confidence interval (beta ± 1.96
+SE). <strong>Right:</strong> −log10 of the one-sided p-value; the dashed
+line marks p = 0.05. Red, filled = FDR &lt; 0.05; gray, hollow = not
+significant. FDR values are printed for the significant sets.</p>
+<pre class="r"><code>h &lt;- gsa
+h$lab &lt;- factor(lab_set(h$set), rev(lab_set(c(paste0(&quot;cluster_&quot;, 1:10), &quot;all_clusters&quot;))))
+h$grp &lt;- factor(ifelse(h$set == &quot;all_clusters&quot;, &quot;Pooled&quot;, &quot;Clusters&quot;), c(&quot;Clusters&quot;, &quot;Pooled&quot;))
+h$sig &lt;- factor(ifelse(h$fdr &lt; 0.05, &quot;FDR &lt; 0.05&quot;, &quot;Not significant&quot;), c(&quot;FDR &lt; 0.05&quot;, &quot;Not significant&quot;))
+h$lo &lt;- h$beta - 1.96 * h$se; h$hi &lt;- h$beta + 1.96 * h$se
+h$lp &lt;- -log10(h$p)
+cols &lt;- c(&quot;FDR &lt; 0.05&quot; = RED, &quot;Not significant&quot; = MUTED)
+
+th &lt;- theme_minimal(base_size = 11) +
+  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_line(colour = GRID, linewidth = 0.3),
+        plot.background = element_rect(fill = SURF, colour = NA),
+        plot.title = element_text(colour = INK, face = &quot;bold&quot;, size = 11),
+        axis.text = element_text(colour = INK2), axis.title = element_text(colour = INK2, size = 10),
+        strip.text = element_blank(), panel.spacing.y = unit(10, &quot;pt&quot;),
+        legend.position = &quot;none&quot;)
+fac &lt;- facet_grid(grp ~ ., scales = &quot;free_y&quot;, space = &quot;free_y&quot;)
+
+p_beta &lt;- ggplot(h, aes(beta, lab)) +
+  geom_vline(xintercept = 0, colour = INK2, linewidth = 0.4) +
+  geom_linerange(aes(xmin = lo, xmax = hi, colour = sig), linewidth = 0.8) +
+  geom_point(aes(colour = sig, fill = sig), shape = 21, size = 2.8, stroke = 1) +
+  scale_colour_manual(values = cols) +
+  scale_fill_manual(values = c(&quot;FDR &lt; 0.05&quot; = RED, &quot;Not significant&quot; = SURF)) +
+  labs(title = &quot;Effect size (beta)&quot;, x = &quot;beta (95% CI)&quot;, y = NULL) + fac + th
+
+p_lp &lt;- ggplot(h, aes(lp, lab)) +
+  geom_col(aes(fill = sig), width = 0.62) +
+  geom_vline(xintercept = -log10(0.05), colour = INK2, linewidth = 0.4, linetype = &quot;dashed&quot;) +
+  geom_text(aes(label = ifelse(fdr &lt; 0.05, paste0(&quot;FDR &quot;, pv(fdr)), &quot;&quot;)),
+            hjust = -0.12, size = 3.2, colour = INK) +
+  scale_fill_manual(values = cols, guide = &quot;none&quot;) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.40))) +
+  labs(title = &quot;-log10 p (one-sided)&quot;, x = &quot;-log10 p&quot;, y = NULL) + fac + th
+
+# both panels in one image (workflowr inserts a block after each separate figure),
+# with one shared legend underneath so the two panels&#39; rows stay aligned
+library(grid)
+grid.newpage()
+grid.rect(gp = gpar(fill = SURF, col = NA))
+pushViewport(viewport(layout = grid.layout(2, 2, heights = unit(c(1, 24), c(&quot;null&quot;, &quot;pt&quot;)))))
+print(p_beta, vp = viewport(layout.pos.row = 1, layout.pos.col = 1))
+print(p_lp,   vp = viewport(layout.pos.row = 1, layout.pos.col = 2))
+pushViewport(viewport(layout.pos.row = 2, layout.pos.col = 1:2))
+key &lt;- function(x, col, fill, txt) {
+  grid.points(unit(x, &quot;npc&quot;), unit(0.55, &quot;npc&quot;), pch = 21, size = unit(8, &quot;pt&quot;),
+              gp = gpar(col = col, fill = fill, lwd = 1.5))
+  grid.text(txt, unit(x, &quot;npc&quot;) + unit(9, &quot;pt&quot;), unit(0.55, &quot;npc&quot;), just = &quot;left&quot;,
+            gp = gpar(col = INK2, fontsize = 9))
+}
+key(0.36, RED, RED, &quot;FDR &lt; 0.05&quot;)
+key(0.53, MUTED, SURF, &quot;Not significant&quot;)
+popViewport()</code></pre>
+<p><img src="figure/scz_magma.Rmd/gsa-plot-1.png" alt="" width="806.4" style="display: block; margin: auto;" /></p>
+<pre class="r"><code>bold &lt;- function(x, q) ifelse(q &lt; 0.05, paste0(&quot;**&quot;, x, &quot;**&quot;), x)
+tb &lt;- data.frame(set = lab_set(gsa$set), n = fmt(gsa$n_genes), beta = f3(gsa$beta), se = f3(gsa$se),
+                 beta_std = f3(gsa$beta_std), p = bold(pv(gsa$p), gsa$fdr), fdr = bold(pv(gsa$fdr), gsa$fdr))
+knitr::kable(tb, format = &quot;pipe&quot;, align = &quot;lrrrrrr&quot;,
+             col.names = c(&quot;Gene set&quot;, &quot;Genes tested&quot;, &quot;beta&quot;, &quot;SE&quot;, &quot;beta (standardized)&quot;, &quot;p (one-sided)&quot;, &quot;FDR&quot;),
+             caption = &quot;Bold: FDR &lt; 0.05. Standardized beta: change in gene Z per standard deviation of set membership.&quot;)</code></pre>
+<table>
+<caption>Bold: FDR &lt; 0.05. Standardized beta: change in gene Z per
+standard deviation of set membership.</caption>
+<colgroup>
+<col width="15%" />
+<col width="15%" />
+<col width="8%" />
+<col width="7%" />
+<col width="23%" />
+<col width="16%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Gene set</th>
+<th align="right">Genes tested</th>
+<th align="right">beta</th>
+<th align="right">SE</th>
+<th align="right">beta (standardized)</th>
+<th align="right">p (one-sided)</th>
+<th align="right">FDR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Cluster 1</td>
+<td align="right">469</td>
+<td align="right">0.126</td>
+<td align="right">0.055</td>
+<td align="right">0.020</td>
+<td align="right"><strong>0.011</strong></td>
+<td align="right"><strong>0.030</strong></td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 2</td>
+<td align="right">990</td>
+<td align="right">0.036</td>
+<td align="right">0.039</td>
+<td align="right">0.008</td>
+<td align="right">0.181</td>
+<td align="right">0.284</td>
+</tr>
+<tr class="odd">
+<td align="left">Cluster 3</td>
+<td align="right">822</td>
+<td align="right">0.071</td>
+<td align="right">0.041</td>
+<td align="right">0.015</td>
+<td align="right">0.041</td>
+<td align="right">0.091</td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 4</td>
+<td align="right">341</td>
+<td align="right">-0.027</td>
+<td align="right">0.064</td>
+<td align="right">-0.004</td>
+<td align="right">0.667</td>
+<td align="right">0.809</td>
+</tr>
+<tr class="odd">
+<td align="left">Cluster 5</td>
+<td align="right">928</td>
+<td align="right">-0.019</td>
+<td align="right">0.039</td>
+<td align="right">-0.004</td>
+<td align="right">0.687</td>
+<td align="right">0.809</td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 6</td>
+<td align="right">1,455</td>
+<td align="right">0.091</td>
+<td align="right">0.031</td>
+<td align="right">0.025</td>
+<td align="right"><strong>0.002</strong></td>
+<td align="right"><strong>0.010</strong></td>
+</tr>
+<tr class="odd">
+<td align="left">Cluster 7</td>
+<td align="right">259</td>
+<td align="right">0.174</td>
+<td align="right">0.071</td>
+<td align="right">0.021</td>
+<td align="right"><strong>0.007</strong></td>
+<td align="right"><strong>0.026</strong></td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 8</td>
+<td align="right">337</td>
+<td align="right">-0.053</td>
+<td align="right">0.065</td>
+<td align="right">-0.007</td>
+<td align="right">0.795</td>
+<td align="right">0.809</td>
+</tr>
+<tr class="odd">
+<td align="left">Cluster 9</td>
+<td align="right">208</td>
+<td align="right">-0.076</td>
+<td align="right">0.087</td>
+<td align="right">-0.008</td>
+<td align="right">0.809</td>
+<td align="right">0.809</td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 10</td>
+<td align="right">334</td>
+<td align="right">0.070</td>
+<td align="right">0.064</td>
+<td align="right">0.010</td>
+<td align="right">0.137</td>
+<td align="right">0.250</td>
+</tr>
+<tr class="odd">
+<td align="left">All clusters</td>
+<td align="right">6,143</td>
+<td align="right">0.074</td>
+<td align="right">0.019</td>
+<td align="right">0.035</td>
+<td align="right"><strong>4.0e-05</strong></td>
+<td align="right"><strong>4.4e-04</strong></td>
+</tr>
+</tbody>
+</table>
+<div id="robustness-checks" class="section level2">
+<h2>Robustness checks</h2>
+<p><strong>Simple per-gene summaries.</strong> Without any MAGMA
+modelling, do the cluster genes have stronger gene-level association
+than the genome? Compare each cluster with the genome row at the
+bottom.</p>
+<p><strong>MHC.</strong> The MHC region (genes whose window overlaps
+chr6:25-34 Mb) has extensive LD and many strongly associated genes: 263
+genome genes are in it, and 256 of them pass gene-level significance.
+The last two columns show the mean gene Z with and without MHC
+genes.</p>
+<pre class="r"><code>one &lt;- function(lab, z, p, mhc) data.frame(
+  set = lab, n = length(z), median_z = f2(median(z)), p05 = pct(mean(p &lt; 0.05)),
+  gsig = pct(mean(p &lt; gene_thr)), mhc = sum(mhc), mhc_pct = pct(mean(mhc)),
+  mean_z = f2(mean(z)), mean_z_nomhc = f2(mean(z[!mhc])))
+rb &lt;- do.call(rbind, c(lapply(1:10, function(k) { d &lt;- gt[gt$cluster == k, ]
+                                                   one(paste(&quot;Cluster&quot;, k), d$ZSTAT, d$P, d$mhc) }),
+                       list(one(&quot;All clusters&quot;, gt$ZSTAT[!duplicated(gt$entrez)], gt$P[!duplicated(gt$entrez)],
+                                gt$mhc[!duplicated(gt$entrez)]),
+                            one(&quot;Genome&quot;, gen$ZSTAT, gen$P, gen$mhc))))
+knitr::kable(rb, row.names = FALSE, align = &quot;lrrrrrrrr&quot;, format.args = list(big.mark = &quot;,&quot;),
+             col.names = c(&quot;&quot;, &quot;Genes tested&quot;, &quot;Median gene Z&quot;, &quot;Gene p &lt; 0.05&quot;, &quot;Gene-level significant&quot;,
+                           &quot;MHC genes&quot;, &quot;MHC share&quot;, &quot;Mean gene Z&quot;, &quot;Mean gene Z, no MHC&quot;))</code></pre>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="10%" />
+<col width="10%" />
+<col width="10%" />
+<col width="17%" />
+<col width="7%" />
+<col width="7%" />
+<col width="9%" />
+<col width="15%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">Genes tested</th>
+<th align="right">Median gene Z</th>
+<th align="right">Gene p &lt; 0.05</th>
+<th align="right">Gene-level significant</th>
+<th align="right">MHC genes</th>
+<th align="right">MHC share</th>
+<th align="right">Mean gene Z</th>
+<th align="right">Mean gene Z, no MHC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Cluster 1</td>
+<td align="right">469</td>
+<td align="right">1.74</td>
+<td align="right">52.0%</td>
+<td align="right">8.5%</td>
+<td align="right">5</td>
+<td align="right">1.1%</td>
+<td align="right">1.91</td>
+<td align="right">1.86</td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 2</td>
+<td align="right">990</td>
+<td align="right">1.43</td>
+<td align="right">44.5%</td>
+<td align="right">7.1%</td>
+<td align="right">10</td>
+<td align="right">1.0%</td>
+<td align="right">1.64</td>
+<td align="right">1.59</td>
+</tr>
+<tr class="odd">
+<td align="left">Cluster 3</td>
+<td align="right">822</td>
+<td align="right">1.40</td>
+<td align="right">43.8%</td>
+<td align="right">6.6%</td>
+<td align="right">12</td>
+<td align="right">1.5%</td>
+<td align="right">1.64</td>
+<td align="right">1.57</td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 4</td>
+<td align="right">341</td>
+<td align="right">1.30</td>
+<td align="right">40.2%</td>
+<td align="right">3.8%</td>
+<td align="right">1</td>
+<td align="right">0.3%</td>
+<td align="right">1.42</td>
+<td align="right">1.40</td>
+</tr>
+<tr class="odd">
+<td align="left">Cluster 5</td>
+<td align="right">928</td>
+<td align="right">1.29</td>
+<td align="right">39.5%</td>
+<td align="right">6.2%</td>
+<td align="right">13</td>
+<td align="right">1.4%</td>
+<td align="right">1.56</td>
+<td align="right">1.48</td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 6</td>
+<td align="right">1,455</td>
+<td align="right">1.59</td>
+<td align="right">48.2%</td>
+<td align="right">7.5%</td>
+<td align="right">10</td>
+<td align="right">0.7%</td>
+<td align="right">1.83</td>
+<td align="right">1.80</td>
+</tr>
+<tr class="odd">
+<td align="left">Cluster 7</td>
+<td align="right">259</td>
+<td align="right">1.30</td>
+<td align="right">38.2%</td>
+<td align="right">3.9%</td>
+<td align="right">2</td>
+<td align="right">0.8%</td>
+<td align="right">1.41</td>
+<td align="right">1.37</td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 8</td>
+<td align="right">337</td>
+<td align="right">1.16</td>
+<td align="right">36.8%</td>
+<td align="right">7.4%</td>
+<td align="right">4</td>
+<td align="right">1.2%</td>
+<td align="right">1.56</td>
+<td align="right">1.49</td>
+</tr>
+<tr class="odd">
+<td align="left">Cluster 9</td>
+<td align="right">208</td>
+<td align="right">1.17</td>
+<td align="right">37.0%</td>
+<td align="right">4.8%</td>
+<td align="right">2</td>
+<td align="right">1.0%</td>
+<td align="right">1.32</td>
+<td align="right">1.26</td>
+</tr>
+<tr class="even">
+<td align="left">Cluster 10</td>
+<td align="right">334</td>
+<td align="right">1.43</td>
+<td align="right">46.1%</td>
+<td align="right">6.6%</td>
+<td align="right">2</td>
+<td align="right">0.6%</td>
+<td align="right">1.72</td>
+<td align="right">1.68</td>
+</tr>
+<tr class="odd">
+<td align="left">All clusters</td>
+<td align="right">6,143</td>
+<td align="right">1.42</td>
+<td align="right">44.0%</td>
+<td align="right">6.7%</td>
+<td align="right">61</td>
+<td align="right">1.0%</td>
+<td align="right">1.66</td>
+<td align="right">1.61</td>
+</tr>
+<tr class="even">
+<td align="left">Genome</td>
+<td align="right">17,917</td>
+<td align="right">1.28</td>
+<td align="right">40.3%</td>
+<td align="right">5.7%</td>
+<td align="right">263</td>
+<td align="right">1.5%</td>
+<td align="right">1.52</td>
+<td align="right">1.43</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Clusters 1 and 6</strong> have a clearly higher median gene
+Z and more genes with gene p &lt; 0.05 than the genome, consistent with
+their MAGMA results.</li>
+<li><strong>Cluster 7</strong> looks like the genome on these summaries.
+Its MAGMA signal appears only after the regression’s adjustments (gene
+size, gene density, correlation between nearby genes), so treat it as
+less robust than clusters 1 and 6.</li>
+<li><strong>MHC:</strong> the clusters hold proportionally fewer MHC
+genes than the genome, and removing MHC genes lowers each cluster’s mean
+Z by no more than it lowers the genome’s. The MHC therefore does not
+explain any cluster result. If anything, keeping it makes the comparison
+genes stronger.</li>
+</ul>
+</div>
+<div id="genes-behind-the-significant-clusters" class="section level2">
+<h2>Genes behind the significant clusters</h2>
+<p>Gene-level significant schizophrenia genes (gene p &lt; 2.8e-06) in
+the clusters that pass FDR &lt; 0.05, ordered by gene p-value. * = MHC
+gene (window overlaps chr6:25-34 Mb).</p>
+<pre class="r"><code>gl &lt;- do.call(rbind, lapply(sig_sets, function(s) {
+  k &lt;- as.integer(sub(&quot;cluster_&quot;, &quot;&quot;, s))
+  d &lt;- gt[gt$cluster == k &amp; gt$P &lt; gene_thr, ]; d &lt;- d[order(d$P), ]
+  data.frame(cluster = k, n = paste0(nrow(d), &quot; / &quot;, fmt(sum(gt$cluster == k))),
+             genes = paste0(d$symbol, ifelse(d$mhc, &quot;\\*&quot;, &quot;&quot;), collapse = &quot;, &quot;))
+}))
+knitr::kable(gl, row.names = FALSE, col.names = c(&quot;Cluster&quot;, &quot;Significant / tested&quot;, &quot;Genes&quot;))</code></pre>
+<table>
+<colgroup>
+<col width="0%" />
+<col width="2%" />
+<col width="96%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">Cluster</th>
+<th align="left">Significant / tested</th>
+<th align="left">Genes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">6</td>
+<td align="left">109 / 1,455</td>
+<td align="left">ATP6V1G2*, H2AC6*, BAG6*, SEPTIN3, ATG13, C4A*, MUSTN1,
+MOB4, CACNA1I, ZSCAN9*, ZSWIM6, TLCD3B, WBP1L, KLC1, HARBI1, PLCL1,
+SEZ6L2, PBX4, SPATS2L, ZSCAN2, ERBB4, AKT3, DGKI, YPEL3, CHMP1A,
+ZSCAN26*, PLCL2, MAPK3, PCDHA2, CPEB1, CDIPT, PCDHA9, SREBF2, C12orf76,
+PCDHA4, TTBK1, PCDHA10, GPM6A, KCNB1, ZNF365, LPAR2, ASPHD1, GMIP,
+SCAND3*, NCAN, PRICKLE2, AP3B2, NPAS3, ATAT1*, SNAP91, SH3RF1, INA,
+YPEL4, REEP2, ADGRB3, MAPT, KCNQ2, NCAM1, MGAT3, CPT1C, INAFM2, ABCC8,
+SLC45A1, B3GALT4*, RIMS1, SPIRE2, MAP1A, WDR82, DCP1A, NSF, PPP2R5B,
+RNF38, TMEM178B, DPYSL5, CNTN2, CLU, DAAM1, ARL3, RING1*, SLC8A1,
+B3GAT1, AGO1, GSDME, KIF21B, LSM1, RTN1, IK, DISP2, HS6ST3, ELAPOR2,
+NDRG4, DBNDD1, ZFTA, GABBR2, CEP170, RORA, VPS37A, CXXC5, PHF2, BCL9L,
+TOM1L2, ZNF804A, KIRREL3, SLC7A6OS, RUNDC3B, TUBB3, RTN4RL1, MSI2,
+NXPH4</td>
+</tr>
+<tr class="even">
+<td align="right">7</td>
+<td align="left">10 / 259</td>
+<td align="left">UBD*, JAM3, IP6K3*, EFHD1, HSBP1L1, PRSS35, ZDHHC2,
+EPPK1, PDE6B, BHLHE22</td>
+</tr>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">40 / 469</td>
+<td align="left">AGPAT1*, GABBR1*, SLC32A1, IGSF9B, PPP1R13B, KCTD13,
+DOC2A, CHRM4, H2BC5*, SRPK2, PCDHA12, MARK3, RBFOX1, ANKS1B, CALN1,
+PCDHAC2, LHFPL3, SPPL2C, RNF39*, ABCB9, HEATR5B, OPCML, KCNN3, STRC,
+KCNJ11, FAM216A, FBXO41, CKMT1B, CSMD1, SPOCK3, CKMT1A, NUDCD3, PCDH9,
+CDH13, NEGR1, BRINP1, SERINC4, DMTF1, C1orf216, MCHR1</td>
+</tr>
+</tbody>
+</table>
+<br>
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
+<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+Session information
+</button>
+</p>
+<div id="workflowr-sessioninfo" class="collapse">
+<pre class="r"><code>sessionInfo()</code></pre>
+<pre><code>R version 4.2.0 (2022-04-22)
+Platform: x86_64-pc-linux-gnu (64-bit)
+Running under: Red Hat Enterprise Linux 8.10 (Ootpa)
+
+Matrix products: default
+BLAS/LAPACK: /software/openblas-0.3.13-el8-x86_64/lib/libopenblas_skylakexp-r0.3.13.so
+
+locale:
+[1] C
+
+attached base packages:
+[1] grid      stats     graphics  grDevices utils     datasets  methods  
+[8] base     
+
+other attached packages:
+[1] ggplot2_3.4.2   workflowr_1.7.1
+
+loaded via a namespace (and not attached):
+ [1] Rcpp_1.1.1-1.1   bslib_0.3.1      jquerylib_0.1.4  compiler_4.2.0  
+ [5] pillar_1.9.0     later_1.3.0      git2r_0.30.1     tools_4.2.0     
+ [9] getPass_0.2-2    digest_0.6.29    gtable_0.3.0     jsonlite_2.0.0  
+[13] evaluate_0.15    lifecycle_1.0.4  tibble_3.2.1     pkgconfig_2.0.3 
+[17] rlang_1.1.2      cli_3.6.2        rstudioapi_0.14  yaml_2.3.5      
+[21] xfun_0.59        fastmap_1.1.0    withr_2.5.0      dplyr_1.1.2     
+[25] httr_1.4.8       stringr_1.5.0    knitr_1.51       generics_0.1.3  
+[29] sass_0.4.1       fs_1.5.2         vctrs_0.6.1      tidyselect_1.2.0
+[33] rprojroot_2.0.3  glue_1.6.2       R6_2.5.1         processx_3.5.3  
+[37] fansi_1.0.3      otel_0.2.0       rmarkdown_2.31   farver_2.1.0    
+[41] callr_3.7.0      magrittr_2.0.3   whisker_0.4      scales_1.2.0    
+[45] ps_1.7.0         promises_1.2.0.1 htmltools_0.5.7  colorspace_2.0-3
+[49] httpuv_1.6.5     labeling_0.4.2   utf8_1.2.2       stringi_1.7.6   
+[53] munsell_0.5.0   </code></pre>
+</div>
+</div>
+</div>
+
+
+<!-- Adjust MathJax settings so that all math formulae are shown using
+TeX fonts only; see
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
+the presentation more consistent at the cost of the webpage sometimes
+taking slightly longer to load. Note that this only works because the
+footer is added to webpages before the MathJax javascript. -->
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": { availableFonts: ["TeX"] }
+  });
+</script>
+
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
