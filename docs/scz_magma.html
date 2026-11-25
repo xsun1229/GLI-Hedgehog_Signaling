@@ -441,10 +441,10 @@ changes </a>
 <div id="strongRMarkdownfilestronguncommittedchanges"
 class="panel-collapse collapse">
 <div class="panel-body">
-<p>The R Markdown is untracked by Git. To know which version of the R
-Markdown file created these results, you’ll want to first commit it to
-the Git repo. If you’re still working on the analysis, you can ignore
-this warning. When you’re finished, you can run
+<p>The R Markdown file has unstaged changes. To know which version of
+the R Markdown file created these results, you’ll want to first commit
+it to the Git repo. If you’re still working on the analysis, you can
+ignore this warning. When you’re finished, you can run
 <code>wflow_publish</code> to commit the R Markdown file and build the
 HTML.</p>
 </div>
@@ -537,15 +537,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtree846864ab62e17057b8b74e8bd6828cb7fba31722targetblank846864aa">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtree29865888afe7147a83dc282f438b0ca63dedef64targetblank2986588a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/846864ab62e17057b8b74e8bd6828cb7fba31722" target="_blank">846864a</a>
+<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/29865888afe7147a83dc282f438b0ca63dedef64" target="_blank">2986588</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtree846864ab62e17057b8b74e8bd6828cb7fba31722targetblank846864aa"
+id="strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtree29865888afe7147a83dc282f438b0ca63dedef64targetblank2986588a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -555,7 +555,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/846864ab62e17057b8b74e8bd6828cb7fba31722" target="_blank">846864a</a>.
+<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/29865888afe7147a83dc282f438b0ca63dedef64" target="_blank">2986588</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -569,12 +569,8 @@ depends on. Below is the status of the Git repository when the results
 were generated:
 </p>
 <pre><code>
-Untracked files:
-    Untracked:  analysis/scz_magma.Rmd
-
 Unstaged changes:
-    Modified:   analysis/asd_ndd_enrichment.Rmd
-    Modified:   analysis/index.Rmd
+    Modified:   analysis/scz_magma.Rmd
 
 </code></pre>
 <p>
@@ -589,10 +585,74 @@ have uncommitted changes.
 <hr>
 </div>
 <div id="versions" class="tab-pane fade">
+
 <p>
-There are no past versions. Publish this analysis with
-<code>wflow_publish()</code> to start tracking its development.
+These are the previous versions of the repository in which changes were
+made to the R Markdown (<code>analysis/scz_magma.Rmd</code>) and HTML
+(<code>docs/scz_magma.html</code>) files. If you’ve configured a remote
+Git repository (see <code>?wflow_git_remote</code>), click on the
+hyperlinks in the table below to view the files as they were in that
+past version.
 </p>
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+File
+</th>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+<th>
+Message
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/blob/29865888afe7147a83dc282f438b0ca63dedef64/analysis/scz_magma.Rmd" target="_blank">2986588</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-11-25
+</td>
+<td>
+update
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/xsun1229/GLI-Hedgehog_Signaling/29865888afe7147a83dc282f438b0ca63dedef64/docs/scz_magma.html" target="_blank">2986588</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-11-25
+</td>
+<td>
+update
+</td>
+</tr>
+</tbody>
+</table>
+</div>
 <hr>
 </div>
 </div>
@@ -639,12 +699,10 @@ nom_only &lt;- gsa$set[gsa$p &lt; 0.05 &amp; gsa$fdr &gt;= 0.05]
 neg_sets &lt;- gsa$set[gsa$beta &lt; 0]
 
 # gene level
-gene_thr &lt;- 0.05 / nrow(gen)
 in_mhc &lt;- function(chr, s, e) !is.na(chr) &amp; chr == 6 &amp; e &gt;= 25e6 &amp; s &lt;= 34e6   # gene window overlaps chr6:25-34 Mb
 gen$mhc &lt;- in_mhc(gen$CHR, gen$START, gen$STOP)
-gt &lt;- g[g$status == &quot;tested&quot;, ]
+gt &lt;- g[g$status == &quot;tested&quot; &amp; !duplicated(g$entrez), ]
 gt$mhc &lt;- in_mhc(gt$CHR, gt$START, gt$STOP)
-gt$gene_p05 &lt;- gt$P &lt; 0.05
 
 # stage-1 ASD / NDD results for cluster 6
 e6 &lt;- function(set) enr[enr$cluster == &quot;6&quot; &amp; enr$gene_set == set, ]
@@ -665,15 +723,10 @@ signal than other protein-coding genes.</strong> All clusters pooled
 FDR = 0.091). The other clusters are not significant, and clusters 4, 5,
 8, and 9 have a negative beta, i.e. slightly less signal than other
 genes.</li>
-<li><strong>Clusters 1 and 6 are the most robust.</strong> Their genes
-also stand out on simple per-gene summaries (higher median gene Z, more
-genes with gene p &lt; 0.05; see robustness checks). The cluster 7
-result shows up only in MAGMA’s adjusted regression, so it is less
-robust.</li>
-<li><strong>The MHC region does not drive the results.</strong> It
-contains many strongly associated genes, but the clusters hold
-proportionally fewer MHC genes than the genome, and removing them lowers
-each cluster’s mean gene Z by no more than it lowers the genome’s.</li>
+<li><strong>The MHC region (kept in the analysis) does not drive the
+results.</strong> It contains many strongly associated genes, but the
+clusters hold proportionally fewer MHC genes than the genome (61 of
+6,143 cluster genes, 1.0%, vs 1.5% genome-wide).</li>
 <li><strong>Cluster 6</strong> is also one of the two clusters (with
 cluster 2) enriched for both ASD genes (SFARI category 1, fold 2.3, p =
 2.2e-07) and NDD genes (Wang 2022, fold 1.8, p = 1.2e-07) in the ASD/NDD
@@ -936,10 +989,6 @@ INFO ≥ 0.6; duplicate rsIDs removed (first kept)</td>
 <td>Multiple testing</td>
 <td>Benjamini-Hochberg FDR across 11 tests</td>
 </tr>
-<tr class="odd">
-<td>Gene-level significance</td>
-<td>p &lt; 0.05 / 17,917 genes = 2.8e-06</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -1065,6 +1114,43 @@ key(0.36, RED, RED, &quot;FDR &lt; 0.05&quot;)
 key(0.53, MUTED, SURF, &quot;Not significant&quot;)
 popViewport()</code></pre>
 <p><img src="figure/scz_magma.Rmd/gsa-plot-1.png" alt="" width="806.4" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-gsa-plot-1">
+Past versions of gsa-plot-1.png
+</button>
+</p>
+<div id="fig-gsa-plot-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/blob/29865888afe7147a83dc282f438b0ca63dedef64/docs/figure/scz_magma.Rmd/gsa-plot-1.png" target="_blank">2986588</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-11-25
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 <pre class="r"><code>bold &lt;- function(x, q) ifelse(q &lt; 0.05, paste0(&quot;**&quot;, x, &quot;**&quot;), x)
 tb &lt;- data.frame(set = lab_set(gsa$set), n = fmt(gsa$n_genes), beta = f3(gsa$beta), se = f3(gsa$se),
                  beta_std = f3(gsa$beta_std), p = bold(pv(gsa$p), gsa$fdr), fdr = bold(pv(gsa$fdr), gsa$fdr))
@@ -1196,264 +1282,6 @@ standard deviation of set membership.</caption>
 </tr>
 </tbody>
 </table>
-<div id="robustness-checks" class="section level2">
-<h2>Robustness checks</h2>
-<p><strong>Simple per-gene summaries.</strong> Without any MAGMA
-modelling, do the cluster genes have stronger gene-level association
-than the genome? Compare each cluster with the genome row at the
-bottom.</p>
-<p><strong>MHC.</strong> The MHC region (genes whose window overlaps
-chr6:25-34 Mb) has extensive LD and many strongly associated genes: 263
-genome genes are in it, and 256 of them pass gene-level significance.
-The last two columns show the mean gene Z with and without MHC
-genes.</p>
-<pre class="r"><code>one &lt;- function(lab, z, p, mhc) data.frame(
-  set = lab, n = length(z), median_z = f2(median(z)), p05 = pct(mean(p &lt; 0.05)),
-  gsig = pct(mean(p &lt; gene_thr)), mhc = sum(mhc), mhc_pct = pct(mean(mhc)),
-  mean_z = f2(mean(z)), mean_z_nomhc = f2(mean(z[!mhc])))
-rb &lt;- do.call(rbind, c(lapply(1:10, function(k) { d &lt;- gt[gt$cluster == k, ]
-                                                   one(paste(&quot;Cluster&quot;, k), d$ZSTAT, d$P, d$mhc) }),
-                       list(one(&quot;All clusters&quot;, gt$ZSTAT[!duplicated(gt$entrez)], gt$P[!duplicated(gt$entrez)],
-                                gt$mhc[!duplicated(gt$entrez)]),
-                            one(&quot;Genome&quot;, gen$ZSTAT, gen$P, gen$mhc))))
-knitr::kable(rb, row.names = FALSE, align = &quot;lrrrrrrrr&quot;, format.args = list(big.mark = &quot;,&quot;),
-             col.names = c(&quot;&quot;, &quot;Genes tested&quot;, &quot;Median gene Z&quot;, &quot;Gene p &lt; 0.05&quot;, &quot;Gene-level significant&quot;,
-                           &quot;MHC genes&quot;, &quot;MHC share&quot;, &quot;Mean gene Z&quot;, &quot;Mean gene Z, no MHC&quot;))</code></pre>
-<table>
-<colgroup>
-<col width="10%" />
-<col width="10%" />
-<col width="10%" />
-<col width="10%" />
-<col width="17%" />
-<col width="7%" />
-<col width="7%" />
-<col width="9%" />
-<col width="15%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left"></th>
-<th align="right">Genes tested</th>
-<th align="right">Median gene Z</th>
-<th align="right">Gene p &lt; 0.05</th>
-<th align="right">Gene-level significant</th>
-<th align="right">MHC genes</th>
-<th align="right">MHC share</th>
-<th align="right">Mean gene Z</th>
-<th align="right">Mean gene Z, no MHC</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Cluster 1</td>
-<td align="right">469</td>
-<td align="right">1.74</td>
-<td align="right">52.0%</td>
-<td align="right">8.5%</td>
-<td align="right">5</td>
-<td align="right">1.1%</td>
-<td align="right">1.91</td>
-<td align="right">1.86</td>
-</tr>
-<tr class="even">
-<td align="left">Cluster 2</td>
-<td align="right">990</td>
-<td align="right">1.43</td>
-<td align="right">44.5%</td>
-<td align="right">7.1%</td>
-<td align="right">10</td>
-<td align="right">1.0%</td>
-<td align="right">1.64</td>
-<td align="right">1.59</td>
-</tr>
-<tr class="odd">
-<td align="left">Cluster 3</td>
-<td align="right">822</td>
-<td align="right">1.40</td>
-<td align="right">43.8%</td>
-<td align="right">6.6%</td>
-<td align="right">12</td>
-<td align="right">1.5%</td>
-<td align="right">1.64</td>
-<td align="right">1.57</td>
-</tr>
-<tr class="even">
-<td align="left">Cluster 4</td>
-<td align="right">341</td>
-<td align="right">1.30</td>
-<td align="right">40.2%</td>
-<td align="right">3.8%</td>
-<td align="right">1</td>
-<td align="right">0.3%</td>
-<td align="right">1.42</td>
-<td align="right">1.40</td>
-</tr>
-<tr class="odd">
-<td align="left">Cluster 5</td>
-<td align="right">928</td>
-<td align="right">1.29</td>
-<td align="right">39.5%</td>
-<td align="right">6.2%</td>
-<td align="right">13</td>
-<td align="right">1.4%</td>
-<td align="right">1.56</td>
-<td align="right">1.48</td>
-</tr>
-<tr class="even">
-<td align="left">Cluster 6</td>
-<td align="right">1,455</td>
-<td align="right">1.59</td>
-<td align="right">48.2%</td>
-<td align="right">7.5%</td>
-<td align="right">10</td>
-<td align="right">0.7%</td>
-<td align="right">1.83</td>
-<td align="right">1.80</td>
-</tr>
-<tr class="odd">
-<td align="left">Cluster 7</td>
-<td align="right">259</td>
-<td align="right">1.30</td>
-<td align="right">38.2%</td>
-<td align="right">3.9%</td>
-<td align="right">2</td>
-<td align="right">0.8%</td>
-<td align="right">1.41</td>
-<td align="right">1.37</td>
-</tr>
-<tr class="even">
-<td align="left">Cluster 8</td>
-<td align="right">337</td>
-<td align="right">1.16</td>
-<td align="right">36.8%</td>
-<td align="right">7.4%</td>
-<td align="right">4</td>
-<td align="right">1.2%</td>
-<td align="right">1.56</td>
-<td align="right">1.49</td>
-</tr>
-<tr class="odd">
-<td align="left">Cluster 9</td>
-<td align="right">208</td>
-<td align="right">1.17</td>
-<td align="right">37.0%</td>
-<td align="right">4.8%</td>
-<td align="right">2</td>
-<td align="right">1.0%</td>
-<td align="right">1.32</td>
-<td align="right">1.26</td>
-</tr>
-<tr class="even">
-<td align="left">Cluster 10</td>
-<td align="right">334</td>
-<td align="right">1.43</td>
-<td align="right">46.1%</td>
-<td align="right">6.6%</td>
-<td align="right">2</td>
-<td align="right">0.6%</td>
-<td align="right">1.72</td>
-<td align="right">1.68</td>
-</tr>
-<tr class="odd">
-<td align="left">All clusters</td>
-<td align="right">6,143</td>
-<td align="right">1.42</td>
-<td align="right">44.0%</td>
-<td align="right">6.7%</td>
-<td align="right">61</td>
-<td align="right">1.0%</td>
-<td align="right">1.66</td>
-<td align="right">1.61</td>
-</tr>
-<tr class="even">
-<td align="left">Genome</td>
-<td align="right">17,917</td>
-<td align="right">1.28</td>
-<td align="right">40.3%</td>
-<td align="right">5.7%</td>
-<td align="right">263</td>
-<td align="right">1.5%</td>
-<td align="right">1.52</td>
-<td align="right">1.43</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li><strong>Clusters 1 and 6</strong> have a clearly higher median gene
-Z and more genes with gene p &lt; 0.05 than the genome, consistent with
-their MAGMA results.</li>
-<li><strong>Cluster 7</strong> looks like the genome on these summaries.
-Its MAGMA signal appears only after the regression’s adjustments (gene
-size, gene density, correlation between nearby genes), so treat it as
-less robust than clusters 1 and 6.</li>
-<li><strong>MHC:</strong> the clusters hold proportionally fewer MHC
-genes than the genome, and removing MHC genes lowers each cluster’s mean
-Z by no more than it lowers the genome’s. The MHC therefore does not
-explain any cluster result. If anything, keeping it makes the comparison
-genes stronger.</li>
-</ul>
-</div>
-<div id="genes-behind-the-significant-clusters" class="section level2">
-<h2>Genes behind the significant clusters</h2>
-<p>Gene-level significant schizophrenia genes (gene p &lt; 2.8e-06) in
-the clusters that pass FDR &lt; 0.05, ordered by gene p-value. * = MHC
-gene (window overlaps chr6:25-34 Mb).</p>
-<pre class="r"><code>gl &lt;- do.call(rbind, lapply(sig_sets, function(s) {
-  k &lt;- as.integer(sub(&quot;cluster_&quot;, &quot;&quot;, s))
-  d &lt;- gt[gt$cluster == k &amp; gt$P &lt; gene_thr, ]; d &lt;- d[order(d$P), ]
-  data.frame(cluster = k, n = paste0(nrow(d), &quot; / &quot;, fmt(sum(gt$cluster == k))),
-             genes = paste0(d$symbol, ifelse(d$mhc, &quot;\\*&quot;, &quot;&quot;), collapse = &quot;, &quot;))
-}))
-knitr::kable(gl, row.names = FALSE, col.names = c(&quot;Cluster&quot;, &quot;Significant / tested&quot;, &quot;Genes&quot;))</code></pre>
-<table>
-<colgroup>
-<col width="0%" />
-<col width="2%" />
-<col width="96%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="right">Cluster</th>
-<th align="left">Significant / tested</th>
-<th align="left">Genes</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="right">6</td>
-<td align="left">109 / 1,455</td>
-<td align="left">ATP6V1G2*, H2AC6*, BAG6*, SEPTIN3, ATG13, C4A*, MUSTN1,
-MOB4, CACNA1I, ZSCAN9*, ZSWIM6, TLCD3B, WBP1L, KLC1, HARBI1, PLCL1,
-SEZ6L2, PBX4, SPATS2L, ZSCAN2, ERBB4, AKT3, DGKI, YPEL3, CHMP1A,
-ZSCAN26*, PLCL2, MAPK3, PCDHA2, CPEB1, CDIPT, PCDHA9, SREBF2, C12orf76,
-PCDHA4, TTBK1, PCDHA10, GPM6A, KCNB1, ZNF365, LPAR2, ASPHD1, GMIP,
-SCAND3*, NCAN, PRICKLE2, AP3B2, NPAS3, ATAT1*, SNAP91, SH3RF1, INA,
-YPEL4, REEP2, ADGRB3, MAPT, KCNQ2, NCAM1, MGAT3, CPT1C, INAFM2, ABCC8,
-SLC45A1, B3GALT4*, RIMS1, SPIRE2, MAP1A, WDR82, DCP1A, NSF, PPP2R5B,
-RNF38, TMEM178B, DPYSL5, CNTN2, CLU, DAAM1, ARL3, RING1*, SLC8A1,
-B3GAT1, AGO1, GSDME, KIF21B, LSM1, RTN1, IK, DISP2, HS6ST3, ELAPOR2,
-NDRG4, DBNDD1, ZFTA, GABBR2, CEP170, RORA, VPS37A, CXXC5, PHF2, BCL9L,
-TOM1L2, ZNF804A, KIRREL3, SLC7A6OS, RUNDC3B, TUBB3, RTN4RL1, MSI2,
-NXPH4</td>
-</tr>
-<tr class="even">
-<td align="right">7</td>
-<td align="left">10 / 259</td>
-<td align="left">UBD*, JAM3, IP6K3*, EFHD1, HSBP1L1, PRSS35, ZDHHC2,
-EPPK1, PDE6B, BHLHE22</td>
-</tr>
-<tr class="odd">
-<td align="right">1</td>
-<td align="left">40 / 469</td>
-<td align="left">AGPAT1*, GABBR1*, SLC32A1, IGSF9B, PPP1R13B, KCTD13,
-DOC2A, CHRM4, H2BC5*, SRPK2, PCDHA12, MARK3, RBFOX1, ANKS1B, CALN1,
-PCDHAC2, LHFPL3, SPPL2C, RNF39*, ABCB9, HEATR5B, OPCML, KCNN3, STRC,
-KCNJ11, FAM216A, FBXO41, CKMT1B, CSMD1, SPOCK3, CKMT1A, NUDCD3, PCDH9,
-CDH13, NEGR1, BRINP1, SERINC4, DMTF1, C1orf216, MCHR1</td>
-</tr>
-</tbody>
-</table>
 <br>
 <p>
 <button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
@@ -1495,7 +1323,6 @@ loaded via a namespace (and not attached):
 [45] ps_1.7.0         promises_1.2.0.1 htmltools_0.5.7  colorspace_2.0-3
 [49] httpuv_1.6.5     labeling_0.4.2   utf8_1.2.2       stringi_1.7.6   
 [53] munsell_0.5.0   </code></pre>
-</div>
 </div>
 </div>
 

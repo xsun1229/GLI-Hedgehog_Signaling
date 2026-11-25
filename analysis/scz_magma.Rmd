@@ -52,12 +52,10 @@ nom_only <- gsa$set[gsa$p < 0.05 & gsa$fdr >= 0.05]
 neg_sets <- gsa$set[gsa$beta < 0]
 
 # gene level
-gene_thr <- 0.05 / nrow(gen)
 in_mhc <- function(chr, s, e) !is.na(chr) & chr == 6 & e >= 25e6 & s <= 34e6   # gene window overlaps chr6:25-34 Mb
 gen$mhc <- in_mhc(gen$CHR, gen$START, gen$STOP)
-gt <- g[g$status == "tested", ]
+gt <- g[g$status == "tested" & !duplicated(g$entrez), ]
 gt$mhc <- in_mhc(gt$CHR, gt$START, gt$STOP)
-gt$gene_p05 <- gt$P < 0.05
 
 # stage-1 ASD / NDD results for cluster 6
 e6 <- function(set) enr[enr$cluster == "6" & enr$gene_set == set, ]
@@ -78,14 +76,11 @@ SURF <- "#fcfcfb"; RED <- "#e34948"
   The other clusters are not significant, and clusters
   `r knitr::combine_words(sub("cluster_", "", neg_sets))` have a negative beta,
   i.e. slightly less signal than other genes.
-* **Clusters 1 and 6 are the most robust.** Their genes also stand out on
-  simple per-gene summaries (higher median gene Z, more genes with gene
-  p < 0.05; see robustness checks). The cluster 7 result shows up only in
-  MAGMA's adjusted regression, so it is less robust.
-* **The MHC region does not drive the results.** It contains many strongly
-  associated genes, but the clusters hold proportionally fewer MHC genes than
-  the genome, and removing them lowers each cluster's mean gene Z by no more
-  than it lowers the genome's.
+* **The MHC region (kept in the analysis) does not drive the results.** It
+  contains many strongly associated genes, but the clusters hold
+  proportionally fewer MHC genes than the genome
+  (`r sum(gt$mhc)` of `r fmt(nrow(gt))` cluster genes, `r pct(mean(gt$mhc))`, vs
+  `r pct(mean(gen$mhc))` genome-wide).
 * **Cluster 6** is also one of the two clusters (with cluster 2) enriched for
   both ASD genes (SFARI category 1, fold `r sprintf("%.1f", e6("SFARI_cat1")$fold)`,
   p = `r pv(e6("SFARI_cat1")$p_value)`) and NDD genes (Wang 2022, fold
@@ -182,7 +177,6 @@ How to read the results:
 | Gene model | SNP-wise mean |
 | Gene-set test | competitive, one-sided (beta > 0) |
 | Multiple testing | Benjamini-Hochberg FDR across 11 tests |
-| Gene-level significance | p < 0.05 / `r fmt(nrow(gen))` genes = `r formatC(gene_thr, format = "e", digits = 1)` |
 
 ## SNP and gene counts
 
@@ -271,57 +265,4 @@ tb <- data.frame(set = lab_set(gsa$set), n = fmt(gsa$n_genes), beta = f3(gsa$bet
 knitr::kable(tb, format = "pipe", align = "lrrrrrr",
              col.names = c("Gene set", "Genes tested", "beta", "SE", "beta (standardized)", "p (one-sided)", "FDR"),
              caption = "Bold: FDR < 0.05. Standardized beta: change in gene Z per standard deviation of set membership.")
-```
-
-## Robustness checks
-
-**Simple per-gene summaries.** Without any MAGMA modelling, do the cluster
-genes have stronger gene-level association than the genome? Compare each
-cluster with the genome row at the bottom.
-
-**MHC.** The MHC region (genes whose window overlaps chr6:25-34 Mb) has
-extensive LD and many strongly associated genes: `r sum(gen$mhc)` genome genes
-are in it, and `r sum(gen$mhc & gen$P < gene_thr)` of them pass gene-level
-significance. The last two columns show the mean gene Z with and without MHC
-genes.
-
-```{r robust}
-one <- function(lab, z, p, mhc) data.frame(
-  set = lab, n = length(z), median_z = f2(median(z)), p05 = pct(mean(p < 0.05)),
-  gsig = pct(mean(p < gene_thr)), mhc = sum(mhc), mhc_pct = pct(mean(mhc)),
-  mean_z = f2(mean(z)), mean_z_nomhc = f2(mean(z[!mhc])))
-rb <- do.call(rbind, c(lapply(1:10, function(k) { d <- gt[gt$cluster == k, ]
-                                                   one(paste("Cluster", k), d$ZSTAT, d$P, d$mhc) }),
-                       list(one("All clusters", gt$ZSTAT[!duplicated(gt$entrez)], gt$P[!duplicated(gt$entrez)],
-                                gt$mhc[!duplicated(gt$entrez)]),
-                            one("Genome", gen$ZSTAT, gen$P, gen$mhc))))
-knitr::kable(rb, row.names = FALSE, align = "lrrrrrrrr", format.args = list(big.mark = ","),
-             col.names = c("", "Genes tested", "Median gene Z", "Gene p < 0.05", "Gene-level significant",
-                           "MHC genes", "MHC share", "Mean gene Z", "Mean gene Z, no MHC"))
-```
-
-* **Clusters 1 and 6** have a clearly higher median gene Z and more genes with
-  gene p < 0.05 than the genome, consistent with their MAGMA results.
-* **Cluster 7** looks like the genome on these summaries. Its MAGMA signal
-  appears only after the regression's adjustments (gene size, gene density,
-  correlation between nearby genes), so treat it as less robust than clusters 1
-  and 6.
-* **MHC:** the clusters hold proportionally fewer MHC genes than the genome, and
-  removing MHC genes lowers each cluster's mean Z by no more than it lowers the
-  genome's. The MHC therefore does not explain any cluster result. If anything,
-  keeping it makes the comparison genes stronger.
-
-## Genes behind the significant clusters
-
-Gene-level significant schizophrenia genes (gene p < `r formatC(gene_thr, format = "e", digits = 1)`)
-in the clusters that pass FDR < 0.05, ordered by gene p-value. \* = MHC gene (window overlaps chr6:25-34 Mb).
-
-```{r genes}
-gl <- do.call(rbind, lapply(sig_sets, function(s) {
-  k <- as.integer(sub("cluster_", "", s))
-  d <- gt[gt$cluster == k & gt$P < gene_thr, ]; d <- d[order(d$P), ]
-  data.frame(cluster = k, n = paste0(nrow(d), " / ", fmt(sum(gt$cluster == k))),
-             genes = paste0(d$symbol, ifelse(d$mhc, "\\*", ""), collapse = ", "))
-}))
-knitr::kable(gl, row.names = FALSE, col.names = c("Cluster", "Significant / tested", "Genes"))
 ```
