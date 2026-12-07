@@ -52,6 +52,7 @@ nom_only <- gsa$set[gsa$p < 0.05 & gsa$fdr >= 0.05]
 neg_sets <- gsa$set[gsa$beta < 0]
 
 # gene level
+gene_thr <- 0.05 / nrow(gen)                    # gene-level (Bonferroni) significance
 in_mhc <- function(chr, s, e) !is.na(chr) & chr == 6 & e >= 25e6 & s <= 34e6   # gene window overlaps chr6:25-34 Mb
 gen$mhc <- in_mhc(gen$CHR, gen$START, gen$STOP)
 gt <- g[g$status == "tested" & !duplicated(g$entrez), ]
@@ -177,6 +178,7 @@ How to read the results:
 | Gene model | SNP-wise mean |
 | Gene-set test | competitive, one-sided (beta > 0) |
 | Multiple testing | Benjamini-Hochberg FDR across 11 tests |
+| Gene-level significance | gene p < 0.05 / `r fmt(nrow(gen))` genes = `r formatC(gene_thr, format = "e", digits = 1)` (Bonferroni) |
 
 ## SNP and gene counts
 
@@ -266,3 +268,51 @@ knitr::kable(tb, format = "pipe", align = "lrrrrrr",
              col.names = c("Gene set", "Genes tested", "beta", "SE", "beta (standardized)", "p (one-sided)", "FDR"),
              caption = "Bold: FDR < 0.05. Standardized beta: change in gene Z per standard deviation of set membership.")
 ```
+
+## Genes behind the significant clusters
+
+MAGMA does not pick out a fixed list of overlapping genes the way the Fisher
+test does. It compares the gene Z-scores of **all** genes in a cluster with
+those of all other genes, so a significant result reflects a shift across many
+genes. The genes that contribute most are the cluster genes that are
+individually associated with schizophrenia. The table lists, for each cluster
+that passes FDR < 0.05, the genes that are gene-level significant (gene
+p < `r formatC(gene_thr, format = "e", digits = 1)`), ordered by gene p-value.
+\* = MHC gene (window overlaps chr6:25-34 Mb).
+
+```{r genes}
+gl <- do.call(rbind, lapply(sort(as.integer(sub("cluster_", "", sig_sets))), function(k) {
+  d <- g[g$status == "tested" & g$cluster == k, ]
+  d$mhc <- in_mhc(d$CHR, d$START, d$STOP)
+  s <- d[d$P < gene_thr, ]; s <- s[order(s$P), ]
+  data.frame(cluster = k, tested = fmt(nrow(d)), p05 = fmt(sum(d$P < 0.05)), n_sig = nrow(s),
+             genes = paste0(s$symbol, ifelse(s$mhc, "\\*", ""), collapse = ", "))
+}))
+knitr::kable(gl, row.names = FALSE, align = "rrrrl",
+             col.names = c("Cluster", "Genes tested", "Gene p < 0.05", "Gene-level significant", "Genes"))
+```
+
+```{r gene-file}
+# gene-level results for every cluster gene, embedded in the page as a download
+dl <- g
+dl$mhc <- ifelse(dl$status == "tested", in_mhc(dl$CHR, dl$START, dl$STOP), NA)
+dl <- dl[order(dl$cluster, is.na(dl$P), dl$P),
+         c("cluster", "symbol", "hgnc_id", "entrez", "status", "CHR", "START", "STOP", "NSNPS",
+           "ZSTAT", "P", "gene_significant", "mhc")]
+names(dl) <- c("cluster", "symbol", "hgnc_id", "entrez", "status", "chr", "window_start", "window_end",
+               "n_snps", "gene_z", "gene_p", "gene_significant", "mhc")
+dl_file <- file.path(tempdir(), "scz_magma_gene_results_cluster_genes.tsv")
+write.table(dl, dl_file, sep = "\t", quote = FALSE, row.names = FALSE, na = "")
+```
+
+**All cluster genes:**
+`r xfun::embed_file(dl_file, text = "download the gene-level MAGMA results (TSV)")`
+for all `r fmt(nrow(dl))` cluster genes. Columns:
+
+* `gene_z` and `gene_p`: the MAGMA gene Z-score and p-value.
+* `gene_significant`: gene p < `r formatC(gene_thr, format = "e", digits = 1)`.
+* `mhc`: whether the gene is in the MHC region.
+* `window_start` and `window_end`: the gene body &plusmn; 100 kb (GRCh37).
+* `status`: why a gene has no result. `not_in_gene_loc` means the gene has no
+  protein-coding autosomal NCBI37.3 location. `not_in_annotation` and
+  `no_magma_result` mean there is no usable GWAS SNP in the gene's window.
