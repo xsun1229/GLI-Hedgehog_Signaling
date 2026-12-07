@@ -537,15 +537,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtreedd598bf4e12cddd1bdae6178fd5bb3f9c0f2aee3targetblankdd598bfa">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtreeea2db479b415d32c5a03b5bdb8c45dd2a39d5babtargetblankea2db47a">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/dd598bf4e12cddd1bdae6178fd5bb3f9c0f2aee3" target="_blank">dd598bf</a>
+<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/ea2db479b415d32c5a03b5bdb8c45dd2a39d5bab" target="_blank">ea2db47</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtreedd598bf4e12cddd1bdae6178fd5bb3f9c0f2aee3targetblankdd598bfa"
+id="strongRepositoryversionstrongahrefhttpsgithubcomxsun1229GLIHedgehogSignalingtreeea2db479b415d32c5a03b5bdb8c45dd2a39d5babtargetblankea2db47a"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -555,7 +555,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/dd598bf4e12cddd1bdae6178fd5bb3f9c0f2aee3" target="_blank">dd598bf</a>.
+<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/tree/ea2db479b415d32c5a03b5bdb8c45dd2a39d5bab" target="_blank">ea2db47</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -616,6 +616,40 @@ Message
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/xsun1229/GLI-Hedgehog_Signaling/blob/ea2db479b415d32c5a03b5bdb8c45dd2a39d5bab/analysis/scz_magma.Rmd" target="_blank">ea2db47</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-12-07
+</td>
+<td>
+update
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/xsun1229/GLI-Hedgehog_Signaling/ea2db479b415d32c5a03b5bdb8c45dd2a39d5bab/docs/scz_magma.html" target="_blank">ea2db47</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-12-07
+</td>
+<td>
+update
+</td>
+</tr>
 <tr>
 <td>
 Rmd
@@ -1323,15 +1357,9 @@ standard deviation of set membership.</caption>
 </table>
 <div id="genes-behind-the-significant-clusters" class="section level2">
 <h2>Genes behind the significant clusters</h2>
-<p>MAGMA does not pick out a fixed list of overlapping genes the way the
-Fisher test does. It compares the gene Z-scores of <strong>all</strong>
-genes in a cluster with those of all other genes, so a significant
-result reflects a shift across many genes. The genes that contribute
-most are the cluster genes that are individually associated with
-schizophrenia. The table lists, for each cluster that passes FDR &lt;
-0.05, the genes that are gene-level significant (gene p &lt; 2.8e-06),
-ordered by gene p-value. * = MHC gene (window overlaps chr6:25-34
-Mb).</p>
+<p>For each cluster that passes FDR &lt; 0.05, the genes that are
+gene-level significant (MAGMA gene p &lt; 2.8e-06), ordered by gene
+p-value. * = MHC gene (window overlaps chr6:25-34 Mb).</p>
 <pre class="r"><code>gl &lt;- do.call(rbind, lapply(sort(as.integer(sub(&quot;cluster_&quot;, &quot;&quot;, sig_sets))), function(k) {
   d &lt;- g[g$status == &quot;tested&quot; &amp; g$cluster == k, ]
   d$mhc &lt;- in_mhc(d$CHR, d$START, d$STOP)

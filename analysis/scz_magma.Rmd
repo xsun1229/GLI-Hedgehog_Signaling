@@ -271,14 +271,9 @@ knitr::kable(tb, format = "pipe", align = "lrrrrrr",
 
 ## Genes behind the significant clusters
 
-MAGMA does not pick out a fixed list of overlapping genes the way the Fisher
-test does. It compares the gene Z-scores of **all** genes in a cluster with
-those of all other genes, so a significant result reflects a shift across many
-genes. The genes that contribute most are the cluster genes that are
-individually associated with schizophrenia. The table lists, for each cluster
-that passes FDR < 0.05, the genes that are gene-level significant (gene
-p < `r formatC(gene_thr, format = "e", digits = 1)`), ordered by gene p-value.
-\* = MHC gene (window overlaps chr6:25-34 Mb).
+For each cluster that passes FDR < 0.05, the genes that are gene-level
+significant (MAGMA gene p < `r formatC(gene_thr, format = "e", digits = 1)`),
+ordered by gene p-value. \* = MHC gene (window overlaps chr6:25-34 Mb).
 
 ```{r genes}
 gl <- do.call(rbind, lapply(sort(as.integer(sub("cluster_", "", sig_sets))), function(k) {
